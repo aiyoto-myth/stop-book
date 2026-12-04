@@ -204,7 +204,7 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
 <div class="hero" id="hero">
   <div>
   <h1>Which stops, on which organ, for which piece.</h1>
-  <p class="lede">Type in the stop list of each organ you play once. Then, for every hymn and voluntary, tap the stops you draw on that console and write down the piston. When you're at a different organ next Sunday, start from the registration you already have: Stop Book picks the nearest stops there and tells you what's missing.</p>
+  <p class="lede">Type in the stop list of each organ you play once. Then, for every hymn and voluntary, tap the stops you draw on that console and write down the piston. Asked to play somewhere new? Paste its stop list, press one button, and every piece starts from the registration you already have: Stop Book picks the nearest stops on that console, says what's missing, and prints the sheet.</p>
   <div class="ways">
     <button type="button" class="btn brass" id="wayOrgan">Add an organ</button>
     <button type="button" class="btn ghost" id="waySample">See an example</button>
@@ -764,9 +764,9 @@ function fireVia(){
 function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length ? own[own.length - 1] + '-s' : 'share'); }
 /* funnel: tool-start → organ-made (an own organ with 3+ stops) → reg-saved (2+ stops drawn for a piece on it) → organ-2 (a second own organ)
    → carry-own (a registration carried between two own organs) / print-own (a sheet printed for an own organ) → resumed (back another day and kept going) → buy */
-var FUNNEL_EV = {'tool-start':1, 'organ-made':1, 'piece-made':1, 'reg-saved':1, 'organ-2':1, 'carry-own':1, 'print-own':1, 'resumed':1, 'organ-3':1,
+var FUNNEL_EV = {'tool-start':1, 'organ-made':1, 'piece-made':1, 'reg-saved':1, 'organ-2':1, 'carry-own':1, 'carry-all':1, 'print-own':1, 'resumed':1, 'organ-3':1,
                  'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
-var ALL_EVENTS = ['tool-start','sample-open','organ-made','piece-made','reg-saved','organ-2','organ-3','carry-own','carry-sample','print-own','print-piece','print-sample','resumed',
+var ALL_EVENTS = ['tool-start','sample-open','organ-made','piece-made','reg-saved','organ-2','organ-3','carry-own','carry-all','carry-sample','print-own','print-piece','print-sample','resumed',
                   'list-starter','list-edit','photo-add','step-add','piston-set','copy-text','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss',
                   'share-copy','backup','restore'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0;
@@ -869,7 +869,8 @@ function renderHome(){
       '<div class="meta">' + esc([o.place, o.builder].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="meta">' + o.divs.length + ' divisions · ' + stopCount(o) + ' stops · ' + n + (n === 1 ? ' piece' : ' pieces') + ' registered</div>' +
       '<div class="row"><button type="button" class="btn small ghost" data-edit="' + o.id + '">Stops &amp; notes</button>' +
-      '<button type="button" class="btn small ghost" data-print="' + o.id + '"' + (n ? '' : ' disabled') + '>Print sheet</button></div></div>';
+      '<button type="button" class="btn small ghost" data-print="' + o.id + '"' + (n ? '' : ' disabled') + '>Print sheet</button>' +
+      (function(){ var c = carryable(o).length; return c ? '<button type="button" class="btn small" data-all="' + o.id + '">Start ' + c + (c === 1 ? ' piece' : ' pieces') + ' here from your other organs</button>' : ''; })() + '</div></div>';
   }).join('');
   var q = ($('pFind').value || '').toLowerCase().trim();
   $('pFind').classList.toggle('hide', S.pieces.length < 8);
@@ -885,6 +886,7 @@ $('orgList').addEventListener('click', function(e){
   var b = e.target.closest('button'); if(!b) return;
   if(b.dataset.edit) openOrgan(b.dataset.edit);
   if(b.dataset.print) printOrgan(b.dataset.print);
+  if(b.dataset.all) carryAll(b.dataset.all);
 });
 $('pList').addEventListener('click', function(e){ var b = e.target.closest('[data-open]'); if(b) openPiece(b.dataset.open); });
 $('pFind').addEventListener('input', renderHome);
@@ -1145,8 +1147,7 @@ $('rOrgs').addEventListener('click', function(e){
   if(b.dataset.org === '+'){ openOrgan(''); return; }
   S.cur = b.dataset.org; STEP = 0; CARRY_MSG = null; save(); renderReg();
 });
-function doCarry(fromId){
-  var p = piece(CUR), o = curOrgan(p), from = organ(fromId); if(!from || !p.regs[from.id]) return;
+function carryInto(p, o, from){
   var res = SB.carry(p.regs[from.id], from, o), old = p.regs[o.id], day = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'});
   /* what couldn't be matched goes into each registration's note, so it prints and stays until the organist edits it (r1 organist #12) */
   p.regs[o.id] = {steps: res.steps.map(function(st, i){
@@ -1156,8 +1157,36 @@ function doCarry(fromId){
     var note = (flag.length ? '[From ' + from.name + ', ' + day + ': ' + flag.join('; ') + '. Check by ear.] ' : '') + (keep.note || st.note || '');
     return {label: st.label || keep.label || '', on: st.on, piston: keep.piston || '', note: note.slice(0, 400)};
   }), t: Date.now()};
-  STEP = 0;
   if(own(o, p) && own(from, p)) trackEver('carry-own'); else trackOnce('carry-sample');
+  return res;
+}
+/* the pieces that have a registration on another organ but none here, each with the organ it would start from (the one edited last; own organs first) */
+function carryable(o){
+  return S.pieces.map(function(p){
+    var here = p.regs[o.id]; if(here && here.steps.some(function(s){ return s.on.length; })) return null;
+    var src = S.organs.filter(function(x){ return x.id !== o.id && p.regs[x.id] && p.regs[x.id].steps.some(function(s){ return s.on.length; }); })
+      .sort(function(a, b){ return (a.sample - b.sample) || (p.regs[b.id].t - p.regs[a.id].t); })[0];
+    return src ? {p: p, from: src} : null;
+  }).filter(Boolean);
+}
+/* a substitute's call: every piece, carried to this organ at once (user 12-04 「要比现在省事」) */
+function carryAll(oid){
+  var o = organ(oid); if(!o) return;
+  var list = carryable(o); if(!list.length){ say('Every piece already has a registration on ' + o.name + '.'); return; }
+  if(!confirm('Start ' + list.length + (list.length === 1 ? ' piece' : ' pieces') + ' on ' + o.name + ' from your registrations on your other organs? Stand-ins and misses go into each note.')) return;
+  var subs = 0, misses = 0;
+  list.forEach(function(x){ var r = carryInto(x.p, o, x.from); subs += r.subs.length; misses += r.misses.length; x.p.touched = Date.now(); });
+  if(list.some(function(x){ return own(o, x.p) && own(x.from, x.p); })){ trackEver('carry-all'); var now = Date.now(); if(S.lastEdit && now - S.lastEdit >= 6 * 3600e3) trackEver('resumed'); S.lastEdit = now; }
+  save(); renderHome();
+  $('openMsg').innerHTML = '<p class="note">' + list.length + (list.length === 1 ? ' piece' : ' pieces') + ' started on ' + esc(o.name) + (subs || misses ? ': ' + subs + ' stand-ins and ' + misses + ' stops with nothing close, written in the notes. Open each piece to check them by ear.' : '. Every stop found a match; check them by ear.') +
+    ' <button type="button" class="btn small" data-print="' + o.id + '">Print ' + esc(o.name) + '\'s sheet</button></p>';
+  $('openMsg').scrollIntoView({block: 'nearest'});
+}
+$('openMsg').addEventListener('click', function(e){ var b = e.target.closest('[data-print]'); if(b) printOrgan(b.dataset.print); });
+function doCarry(fromId){
+  var p = piece(CUR), o = curOrgan(p), from = organ(fromId); if(!from || !p.regs[from.id]) return;
+  var res = carryInto(p, o, from);
+  STEP = 0;
   touched(p, o);
   var n = res.steps.reduce(function(a, s){ return a + s.on.length; }, 0);
   CARRY_MSG = {key: p.id + '|' + o.id, html: '<h3>Started from ' + esc(from.name) + ': ' + n + ' stops drawn here.</h3>' +
