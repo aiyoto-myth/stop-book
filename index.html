@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stop Book · registrations for every organ you play</title>
+<meta name="description" content="Keep the stop list of every organ you play, and for each piece the stops and pistons you use on each one. A new organ? Start from your registration on another and it finds the nearest stops. Print a sheet for the music folder. No sign-up.">
+<link rel="canonical" href="https://samsbench.com/stop-book/">
+<meta property="og:title" content="Stop Book: your registrations, organ by organ">
+<meta property="og:description" content="The stops and pistons for each piece, kept per organ. Moving to another console? It finds the nearest stops for you. Prints a sheet for the folder. Free, no sign-up.">
+<meta property="og:image" content="https://samsbench.com/stop-book/og.png">
+<meta property="og:url" content="https://samsbench.com/stop-book/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b1d14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4efe4; --card:#fffdf8; --ink:#1d1915; --line:#d9cfbd; --walnut:#2b1d14; --walnut2:#4a3323; --brass:#b8893a; --brass2:#f1dfb6;
+  --ivory:#fbf6e9; --rim:#2b1d14; --reed:#a51d1d; --flute:#1f5a8a; --string:#6a3d8f; --mix:#2f6b3a; --prin:#1d1915; --other:#5b4a3a;
+  --accent:#8c1c13; --green:#1d6a45; --r:12px;
+  --disp:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --body:system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#16120e; --card:#211b15; --ink:#f3ece0; --line:#47392b; --walnut:#0e0a07; --walnut2:#3a2a1d; --brass:#d9aa55; --brass2:#3b2e17;
+         --ivory:#2e261d; --rim:#e9dcc2; --reed:#ff8f7f; --flute:#8cc0ee; --string:#cfa6f0; --mix:#8fd39b; --prin:#f3ece0; --other:#d8c6b0; --accent:#ff8f7f; --green:#7fd1a5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.band{background:var(--walnut);color:#f6ead2}
+.band a{color:#f6ead2}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;font:700 26px/1 var(--disp);text-decoration:none}
+h1{font:700 clamp(36px,6.4vw,66px)/1 var(--disp);letter-spacing:-.01em;margin:22px 0 14px;max-width:17ch}
+h2{font:700 30px/1.1 var(--disp);margin:0 0 10px}
+h3{font:700 17px/1.25 var(--body);margin:0}
+.lede{font-size:19px;max-width:60ch;margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:15px}
+.btn.brass{background:var(--brass);border-color:var(--brass);color:#1d1915}
+.band .btn.ghost{color:#f6ead2;border-color:#f6ead2}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+section{margin:0 0 34px}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+.err{color:var(--accent);font-weight:600}
+.note{background:var(--brass2);color:var(--ink);border-radius:8px;padding:8px 12px;font-weight:600}
+input[type=text],input[type=email],textarea,select{border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--card);min-height:44px;width:100%}
+textarea{min-height:90px;line-height:1.45}
+label.f{display:block;font-weight:700;margin:12px 0 4px}
+.hint{font-size:15px;margin:4px 0 0}
+
+/* hero */
+.hero{padding:6px 0 34px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center}
+.jambart{background:linear-gradient(180deg,#3b281b,#24170f);border:3px solid var(--brass);border-radius:18px;padding:18px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;box-shadow:inset 0 0 0 6px #1a110b}
+.jambart .knob{cursor:default}
+.jambart .knob .nm{color:#f6ead2!important;font-size:12.5px}
+.jambart .cap{grid-column:1/-1;text-align:center;font:700 18px/1 var(--disp);color:var(--brass);letter-spacing:.12em;text-transform:uppercase}
+.hero .lede{color:#f6ead2}
+.jamb{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 22px}
+.ways{display:flex;flex-wrap:wrap;gap:12px}
+.ways .btn{min-height:54px;font-size:18px}
+.works{font-size:15px;margin:14px 0 0;color:#f6ead2}
+
+/* knobs (the console) */
+.knob{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0;color:inherit}
+.knob .face{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 38% 32%, #fffdf6 0, var(--ivory) 55%, #e6dcc4 100%);border:3px solid var(--rim);display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--body);color:var(--fam,var(--prin));transition:transform .12s, box-shadow .12s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+@media (prefers-color-scheme: dark){ .knob .face{background:radial-gradient(circle at 38% 32%, #4a3e30 0, var(--ivory) 60%, #1d1712 100%)} }
+.knob .nm{font-size:13.5px;line-height:1.2;text-align:center;overflow-wrap:break-word;hyphens:auto;max-width:100%;color:var(--fam,var(--prin));font-weight:600}
+.knob.on .face{transform:scale(1.1);background:var(--fam,var(--prin));color:#fffdf6;border-color:var(--brass);box-shadow:0 5px 0 var(--walnut2), 0 0 0 4px var(--brass2)}
+@media (prefers-color-scheme: dark){ .knob.on .face{color:#16120e} }
+.knob.on .nm{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.knob.cpl .face{border-radius:8px;width:62px;height:40px}
+.knob.on.cpl .face{transform:translateY(-3px)}
+.f-reed{--fam:var(--reed)} .f-flute{--fam:var(--flute)} .f-string{--fam:var(--string)} .f-mixture,.f-mutation,.f-cornet{--fam:var(--mix)} .f-principal{--fam:var(--prin)} .f-other,.f-tremulant,.f-coupler,.f-percussion{--fam:var(--other)}
+.divs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.div{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 12px 14px}
+.div h3{font:700 22px/1.1 var(--disp);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.div h3 small{font:600 13px/1 var(--body)}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px 6px}
+@media (prefers-reduced-motion: reduce){ .knob .face{transition:none} }
+
+/* lists on the home page */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.ocard{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:8px}
+.ocard h3{font:700 23px/1.1 var(--disp);overflow-wrap:anywhere}
+.ocard .meta{font-size:15px}
+.ocard .row{margin-top:auto}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.prow button.t{all:unset;cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+.prow button.t:focus-visible{outline:3px solid var(--brass)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-size:13px;border-radius:999px;padding:2px 9px;background:var(--brass2);font-weight:600}
+.chip.none{background:transparent;border:1.5px dashed var(--line);font-weight:500}
+.addp{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin:0 0 12px}
+
+/* organ editor */
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+#oList{min-height:300px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.pv{border:1.5px dashed var(--line);border-radius:var(--r);padding:10px 12px;max-height:520px;overflow:auto}
+.pv h4{margin:8px 0 4px;font:700 19px/1.1 var(--disp)}
+.pv ol{margin:0;padding-left:22px;font-size:15px}
+.pv li span{font-size:12px;font-weight:700;margin-left:6px}
+.photo img{max-width:100%;border-radius:8px;border:1.5px solid var(--line);display:block}
+
+/* registration screen */
+#reg{min-height:100vh;min-height:100dvh}
+.rbar{position:sticky;top:0;z-index:5;background:var(--walnut);color:#f6ead2;padding:10px 16px}
+.rbar .row{flex-wrap:nowrap}
+.rbar .ttl{flex:1;min-width:0;font:700 24px/1.1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.otab{flex:0 0 auto;border:1.5px solid #8a6c4f;background:transparent;color:#f6ead2;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:38px}
+.otab.cur{background:var(--brass);border-color:var(--brass);color:#1d1915}
+.otab i{font-style:normal;margin-left:6px}
+.rbody{max-width:1200px;margin:0 auto;padding:14px 16px 120px}
+.steps{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.step{flex:0 0 auto;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:42px}
+.step.cur{background:var(--ink);color:var(--paper)}
+.step.add{border-style:dashed}
+.meta3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,2fr);gap:10px;margin:0 0 14px}
+.meta3 label{font-size:14px;font-weight:700}
+.carry{background:var(--brass2);border:2px solid var(--brass);border-radius:var(--r);padding:14px;margin:0 0 14px}
+.carry h3{font:700 22px/1.15 var(--disp);margin:0 0 6px}
+.sum{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:14px 0 0}
+.sum p{margin:2px 0}
+.others{margin:14px 0 0}
+.others details{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:0 0 8px}
+.others summary{cursor:pointer;font-weight:700;min-height:30px}
+.rfoot{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.rfoot .row{max-width:1200px;margin:0 auto}
+.saved{font-size:14px;font-weight:600}
+
+/* Pro */
+#proSec{background:var(--walnut);color:#f6ead2;border-radius:var(--r);padding:22px}
+#proSec h2{color:#f6ead2}
+#proSec a{color:var(--brass)}
+#proSec ul{margin:8px 0 14px;padding-left:20px}
+#proSec .btn{background:var(--brass);color:#1d1915;border-color:var(--brass)}
+#proSec .btn.ghost{background:transparent;color:#f6ead2;border-color:#f6ead2}
+#proSec input{background:#fffdf8;color:#1d1915}
+#proSec .err{color:#ffb4a3}
+#proSec .note{color:#1d1915;background:#f1dfb6}
+footer{border-top:1.5px solid var(--line);padding:18px 0 40px;font-size:15px}
+dialog{border:2px solid var(--ink);border-radius:var(--r);background:var(--card);color:var(--ink);padding:0;width:min(980px,calc(100vw - 20px));max-height:calc(100dvh - 20px)}
+dialog::backdrop{background:rgba(20,14,8,.6)}
+.dlg{padding:18px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:600;max-width:calc(100vw - 32px);z-index:50;display:none}
+#toast.show{display:block}
+#printOut{display:none}
+
+@media (max-width:760px){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .meta3{grid-template-columns:minmax(0,1fr)}
+  .addp{grid-template-columns:minmax(0,1fr)}
+  .knobs{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .jambart{display:none}
+  .rfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .rfoot .row{gap:6px;flex-wrap:nowrap}
+  .rfoot .btn{padding:6px 9px;font-size:14px;min-height:40px}
+  #rSaved,.rfoot .row > span[style]{display:none}
+  .knob .face{width:52px;height:52px;font-size:14px}
+  .rbar .ttl{font-size:20px}
+}
+@media print{
+  body{background:#fff;color:#000;font-size:11.5pt}
+  body > *:not(#printOut){display:none!important}
+  #printOut{display:block!important}
+  #printOut h1{font:700 22pt/1.1 var(--disp);margin:0 0 4pt;max-width:none}
+  #printOut h2{font:700 15pt/1.1 var(--disp);margin:12pt 0 3pt;border-bottom:1pt solid #000;padding-bottom:2pt}
+  #printOut .pc{break-inside:avoid;margin:0 0 8pt}
+  #printOut .st{margin:2pt 0 0 0}
+  #printOut .st b{font-weight:700}
+  #printOut p{margin:1pt 0}
+  #printOut .sl{columns:3;column-gap:16pt;font-size:9.5pt}
+  #printOut .sl div{break-inside:avoid;margin:0 0 6pt}
+  #printOut .ft{font-size:8.5pt;margin-top:14pt}
+}
+</style>
+</head>
+<body>
+<div id="home">
+<div class="band">
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fbf6e9" stroke="#b8893a" stroke-width="3"/><text x="15" y="20" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#a51d1d">8'</text></svg>Stop Book</a>
+  <a href="#proSec" id="topPro" style="font-weight:700">Pro</a>
+</header>
+<div class="hero" id="hero">
+  <div>
+  <h1>Which stops, on which organ, for which piece.</h1>
+  <p class="lede">Type in the stop list of each organ you play once. Then, for every hymn and voluntary, tap the stops you draw on that console and write down the piston. When you're at a different organ next Sunday, start from the registration you already have: Stop Book picks the nearest stops there and tells you what's missing.</p>
+  <div class="ways">
+    <button type="button" class="btn brass" id="wayOrgan">Add an organ</button>
+    <button type="button" class="btn ghost" id="waySample">See an example</button>
+  </div>
+  <p class="works">No MIDI, no cable, any organ: pipe or electronic. Works on phone, tablet and computer, nothing to install, no account. Your notes stay on this device.</p>
+  </div>
+  <div class="jambart" aria-hidden="true"><div class="cap">Swell</div>
+    <span class="knob f-flute on"><span class="face">8'</span><span class="nm">Gedackt 8'</span></span>
+    <span class="knob f-string"><span class="face">8'</span><span class="nm">Viola 8'</span></span>
+    <span class="knob f-string"><span class="face">8'</span><span class="nm">Celeste 8'</span></span>
+    <span class="knob f-principal on"><span class="face">4'</span><span class="nm">Principal 4'</span></span>
+    <span class="knob f-mutation"><span class="face">2⅔'</span><span class="nm">Nazard 2⅔'</span></span>
+    <span class="knob f-reed on"><span class="face">8'</span><span class="nm">Oboe 8'</span></span>
+    <span class="knob f-tremulant"><span class="face">Trem</span><span class="nm">Tremulant</span></span>
+    <span class="knob f-mixture"><span class="face">III</span><span class="nm">Plein Jeu III</span></span>
+    <span class="knob f-coupler cpl on"><span class="face">⇄</span><span class="nm">Swell to Great</span></span>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="wrap" style="padding-top:26px">
+<div id="openMsg" role="status"></div>
+<section id="orgSec" class="hide">
+  <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Your organs</h2><button type="button" class="btn small ghost" id="btnAddOrgan">Add an organ</button></div>
+  <div class="cards" id="orgList"></div>
+</section>
+
+<section id="pieceSec" class="hide">
+  <h2>Pieces</h2>
+  <div class="addp">
+    <input type="text" id="pTitle" maxlength="100" placeholder="Hymn or piece, like Come Thou Fount (No. 2)" aria-label="Piece title">
+    <input type="text" id="pComp" maxlength="80" placeholder="Composer (optional)" aria-label="Composer">
+    <button type="button" class="btn" id="pAdd">Add piece</button>
+  </div>
+  <input type="text" id="pFind" placeholder="Find a piece" aria-label="Find a piece" class="hide" style="margin:0 0 10px">
+  <div class="plist" id="pList"></div>
+</section>
+
+<section id="proSec">
+  <h2>Stop Book Pro · <span class="pp">$12</span> once</h2>
+  <p style="margin:0">Free keeps <b id="freeN">2</b> organs, with as many pieces as you like. Pro is for the organist who gets around:</p>
+  <ul>
+    <li>As many organs as you play: the home church, the funeral home, the chapel across town, the one you sub at twice a year.</li>
+    <li>Every organ keeps its stop list, its photo and your registrations for good, so the next call to sub starts from what you already worked out.</li>
+  </ul>
+  <div id="proState"></div>
+  <div id="proBuy">
+    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_eTAerQ0zMsReXU6/" rel="noopener">Get Pro for <span class="pp">$12</span></a><span>Pay once. No subscription. Refund within 30 days if it isn't for you.</span></div>
+    <p style="margin:8px 0 12px;font-size:15px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
+    <label for="proKey"><b>Got a code from a guild, a teacher or a newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
+    <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or code" style="flex:1 1 220px;width:auto"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    <div id="proMsg" style="margin-top:6px" role="status"></div>
+  </div>
+</section>
+<section>
+  <p style="margin:0 0 8px"><b>Know an organist who keeps their registrations in pencil, on music that travels between churches?</b> Send them the page. It works the same for them, and their notes stay on their own device.</p>
+  <button type="button" class="btn small ghost" id="btnShare">Copy a link to send them</button>
+</section>
+<footer>
+  <div class="row" style="justify-content:space-between">
+    <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
+    <span>Organs, pieces and photos are kept in this browser. Nothing is uploaded.</span>
+  </div>
+  <p style="margin:14px 0 0">Stop Book is a small tool from <a href="https://samsbench.com/">samsbench.com</a>. Its stop matching is a starting point: two 8' Principals never sound the same, so listen in the room before Sunday.</p>
+  <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
+  <p id="noSave" class="err hide">This browser isn't saving. Private browsing does this, or the browser's storage is full. Save a backup file, and open the page in a normal window.</p>
+  <p id="iosNote" class="hide" style="margin:10px 0 0">On iPhone and iPad, Safari clears a site's saved data after 7 days without a visit. Add this page to your Home Screen (Share → Add to Home Screen), or save a backup file now and then.</p>
+</footer>
+</div>
+</div>
+
+<div id="reg" class="hide">
+  <div class="rbar">
+    <div class="row">
+      <button type="button" class="btn small ghost" id="rHome" style="color:#f6ead2;border-color:#f6ead2">← All</button>
+      <span class="ttl" id="rTitle"></span>
+      <button type="button" class="btn small ghost" id="rEditP" style="color:#f6ead2;border-color:#f6ead2">Piece</button>
+    </div>
+    <div class="otabs" id="rOrgs" role="tablist" aria-label="Organ"></div>
+  </div>
+  <div class="rbody">
+    <div class="carry hide" id="rCarry"></div>
+    <div class="steps" id="rSteps"></div>
+    <div class="meta3">
+      <div><label for="sLabel">This registration is for</label><input type="text" id="sLabel" maxlength="40" placeholder="Start, verse 3, m. 17…"></div>
+      <div><label for="sPiston">Memory / piston</label><input type="text" id="sPiston" maxlength="60" placeholder="Level 3 · General 5"></div>
+      <div><label for="sNote">Note</label><input type="text" id="sNote" maxlength="300" placeholder="Swell box half open, add Trumpet at the last line"></div>
+    </div>
+    <div class="divs" id="rConsole"></div>
+    <div class="sum" id="rSum"></div>
+    <div class="others" id="rOthers"></div>
+  </div>
+  <div class="rfoot"><div class="row">
+    <span class="saved" id="rSaved" aria-live="polite"></span>
+    <span style="flex:1"></span>
+    <button type="button" class="btn small ghost" id="rClear">Clear</button>
+    <button type="button" class="btn small ghost" id="rDelStep">Remove</button>
+    <button type="button" class="btn small ghost" id="rCopy">Copy text</button>
+    <button type="button" class="btn small" id="rPrint">Print</button>
+  </div></div>
+</div>
+
+<dialog id="orgDlg" aria-labelledby="oTitle">
+<div class="dlg">
+  <div class="row" style="justify-content:space-between"><h2 id="oTitle" style="margin:0">Add an organ</h2><button type="button" class="btn small ghost" id="oCancel">Cancel</button></div>
+  <div class="two">
+    <div>
+      <label class="f" for="oName">Organ or church</label><input type="text" id="oName" maxlength="80" placeholder="St. Andrew's, main organ">
+      <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="f" for="oPlace">Where</label><input type="text" id="oPlace" maxlength="80" placeholder="Town"></div>
+      <div style="flex:1"><label class="f" for="oBuilder">Builder / model</label><input type="text" id="oBuilder" maxlength="80" placeholder="Casavant 1962, Allen, Rodgers…"></div></div>
+      <label class="f" for="oList">Stop list</label>
+      <textarea id="oList" spellcheck="false" placeholder="Great&#10;Principal 8'&#10;Rohr Flute 8'&#10;Octave 4'&#10;Mixture III&#10;&#10;Swell&#10;Gedackt 8'&#10;Viola 8'&#10;Oboe 8'&#10;Tremulant&#10;&#10;Pedal&#10;Subbass 16'&#10;&#10;Couplers&#10;Swell to Great&#10;Great to Pedal"></textarea>
+      <p class="hint">A division name on its own line (Great, Swell, Choir, Pedal, Couplers; Hauptwerk and Récit work too), then one stop per line, with the pitch. A stop list copied from the church's website or the OHS Pipe Organ Database pastes straight in. Commas also work: <i>Great: Principal 8', Flute 8'</i>.</p>
+      <div class="row" style="margin-top:8px"><label for="oStarter" style="font-size:15px;font-weight:700">Or start from a typical list and change it:</label>
+        <select id="oStarter" style="width:auto;flex:1 1 220px"><option value="">Choose…</option><option value="pipe2">Two-manual pipe organ</option><option value="elec2">Two-manual church electronic organ</option><option value="pipe3">Three-manual organ</option></select></div>
+      <label class="f" for="oMem">How its memory works</label><textarea id="oMem" maxlength="600" style="min-height:64px" placeholder="8 levels, mine is level 5. Generals 1–6, Great 1–4. Set = hold Set and press the piston."></textarea>
+      <label class="f" for="oNotes">Notes about this console</label><textarea id="oNotes" maxlength="1200" style="min-height:64px" placeholder="Swell box sticks. Key in the vestry. Chimes are a tab under the Swell."></textarea>
+      <div class="photo"><label class="f" for="oPhoto">Photo of the stop jambs (optional)</label>
+        <input type="file" id="oPhoto" accept="image/*"><div id="oPhotoShow" style="margin-top:8px"></div></div>
+    </div>
+    <div>
+      <h3 style="margin:12px 0 6px">What Stop Book reads</h3>
+      <div class="pv" id="oPrev" aria-live="polite"><p class="hint">Your divisions and stops show up here as you type.</p></div>
+    </div>
+  </div>
+  <div id="oMsg" style="margin-top:10px" role="status"></div>
+  <div class="row" style="margin-top:14px">
+    <button type="button" class="btn" id="oSave">Save organ</button>
+    <button type="button" class="btn ghost hide" id="oPrintBtn">Print its sheet</button>
+    <span style="flex:1"></span>
+    <button type="button" class="btn small ghost hide" id="oDel">Delete this organ</button>
+  </div>
+</div>
+</dialog>
+
+<dialog id="pieceDlg" aria-labelledby="pdTitle">
+<div class="dlg">
+  <div class="row" style="justify-content:space-between"><h2 id="pdTitle" style="margin:0">This piece</h2><button type="button" class="btn small ghost" id="pdClose">Done</button></div>
+  <label class="f" for="pdName">Title</label><input type="text" id="pdName" maxlength="100">
+  <label class="f" for="pdComp">Composer</label><input type="text" id="pdComp" maxlength="80">
+  <div class="row" style="margin-top:14px"><button type="button" class="btn ghost" id="pdPrint">Print it for every organ</button><span style="flex:1"></span><button type="button" class="btn small ghost" id="pdDel">Delete this piece</button></div>
+</div>
+</dialog>
+<div id="toast" role="status"></div>
+<div id="printOut"></div>
+
+<script>
+/*CORE-START*/
+var SB = (function(){
+'use strict';
+var MAX_DIVS = 12, MAX_STOPS = 400, MAX_STEPS = 40, MAX_NAME = 60;
+
+/* ---------- divisions ---------- */
+var DIV_WORDS = [
+  ['great',    /\b(great|hauptwerk|grand[\s-]*orgue|grand[\s-]*choeur|hoofdwerk|manual\s*(ii|2)\b(?!\s*[-–]?\s*(swell|upper)))/],
+  ['swell',    /\b(swell|schwellwerk|r[eé]cit|oberwerk|recit\s*expressif|upper\s+manual|manual\s*(iii|3)\b)/],
+  ['choir',    /\b(choir|chair|positiv|positive|positif|r[uü]ckpositiv|brustwerk|lower\s+manual|manual\s*(i|1)\b)/],
+  ['solo',     /\b(solo|bombarde|orchestral|fernwerk|echo|antiphonal|celestial|manual\s*(iv|4)\b)/],
+  ['pedal',    /\b(pedal|p[eé]dale|pedaal|pedalwerk|ped\.?)\b/],
+  ['couplers', /\b(couplers?|accessor(y|ies)|tremulants?\s*&|koppeln)\b/]
+];
+function canonDiv(name){
+  var s = String(name || '').toLowerCase();
+  for(var i = 0; i < DIV_WORDS.length; i++) if(DIV_WORDS[i][1].test(s)) return DIV_WORDS[i][0];
+  return '';
+}
+/* a header line names a division and carries no pitch ("Great", "Swell Organ", "Manual II (Great)", "PEDAL:", "Swell (enclosed)") */
+var HEADER_RE = /^(koppeln|great|swell|choir|chair|positi(v|ve|f)|r[uü]ckpositiv|brustwerk|oberwerk|hauptwerk|schwellwerk|r[eé]cit|grand[\s-]*orgue|grand[\s-]*choeur|solo|bombarde|orchestral|echo|antiphonal|fernwerk|celestial|pedal|p[eé]dale|pedaal|couplers?|accessor(y|ies)|manual\s*([ivx]+|\d)|upper\s+manual|lower\s+manual|middle\s+manual)\b/i;
+function isHeader(line){
+  var t = line.replace(/[:：]\s*$/, '').trim();
+  if(!t || t.length > 50) return false;
+  if(/\d\s*['’′]|\b\d+(\s+\d\/\d)?\s*(ft|foot)\b/i.test(t)) return false;   // has a pitch: a stop
+  if(/\/|\bto\b|\u2044/i.test(t)) return false;   // "Swell to Great", "Récit / G.O.": couplers
+  if(/\b(tremulant|tremolo|tremblant|unison|octave|sub|super)\b/i.test(t)) return false;
+  return HEADER_RE.test(t) || /division$/i.test(t) || /\borgan$/i.test(t) && HEADER_RE.test(t.replace(/\s*organ$/i, ''));
+}
+function cleanText(s, max){ return String(s == null ? '' : s).replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || MAX_NAME); }
+
+/* one stop line → clean name, or '' for junk. Drops list numbers ("12."), pipe counts and builder notes in brackets. */
+var PITCH_FIRST = /^(\d{1,2}(?:\s*[-–\s]\s*\d\/\d)?\s*'|[ivx]{1,4}(?:\s*[-–]\s*[ivx]{1,4})?)\s+(.+)$/i;
+function cleanStop(s){
+  s = String(s || '').replace(/[\u2044\u2215]/g, '/').replace(/[‘’′´`]/g, "'")
+    .replace(/\(\s*(notes?|from|tc|ten\.?\s*c|prepared|prep|unenclosed|enclosed|ext|extension|borrowed|wired)[^)]*\)/ig, function(x){ return /^\(\s*(tc|ten)/i.test(x) ? ' (tc)' : ''; })
+    .replace(/\s+(\d{1,4})(\s+\d{1,4})?\s*$/, function(x){ return /'|^\s*[ivx]{1,4}\s/i.test(s) || PITCH_FIRST.test(s.trim()) ? '' : x; });
+  s = s.trim(); var pf = PITCH_FIRST.exec(s); if(pf && /[a-z]/i.test(pf[2]) && !/^[ivx]{1,4}\s*\/|^\d{1,2}'?\s*$/i.test(pf[2])) s = pf[2] + ' ' + pf[1].replace(/\s+'/, "'");
+  s = s
+    .replace(/^\s*(?:[-*•·–]|\(?\d{1,3}[.)]|[ivx]{1,4}[.)])\s+/i, '')
+    .replace(/\(\s*\d+\s*(pipes?|notes?|pp?)\s*\)/ig, '').replace(/\b\d+\s*pipes?\b/ig, '')
+    .replace(/\s*\.{3,}.*$/, '')
+    .replace(/[″”“]/g, "'").replace(/\s+'/g, "'");
+  return cleanText(s);
+}
+
+/* stop list text → {divs:[{name, stops:[name]}], count, notes:[...]} . Lines with commas or semicolons hold several stops. */
+function parseStopList(text){
+  var divs = [], cur = null, notes = [];
+  function open(name){
+    name = cleanText(name.replace(/[:：]\s*$/, ''), 40);
+    var c = canonDiv(name);
+    for(var i = 0; i < divs.length; i++) if(divs[i].name.toLowerCase() === name.toLowerCase()) return (cur = divs[i]);
+    if(divs.length >= MAX_DIVS) return cur;
+    cur = {name: name, stops: []}; divs.push(cur); return cur;
+  }
+  String(text || '').replace(/^﻿/, '').split(/\r\n|\r|\n/).forEach(function(raw){
+    var line = raw.replace(/\t/g, ' ').replace(/[\u2044\u2215]/g, '/').trim();
+    if(!line) return;
+    if(/^(position|chest action|key action|stop action|action|wind pressure|compass|notes?|typed stoplist|stoplist|received|originally|source|written|published|console|case|builder|year|opus|tuning|temperament)\b[^:]*:|^(typed|received|originally|source)\b/i.test(line)) return;
+    var rest = '', m = /^([^:：]{2,40})[:：]\s*(.*)$/.exec(line);
+    if(m && isHeader(m[1])){ open(m[1]); rest = m[2]; }
+    else if(m && /\//.test(m[1]) && m[2]) rest = m[2];
+    else if(isHeader(line)){ open(line); return; }
+    else rest = line;
+    if(!rest) return;
+    rest.split(/\s*[;,]\s*(?![^()]*\))/).forEach(function(part){
+      var n = cleanStop(part);
+      if(!n || !/[a-z]/i.test(n)) return;
+      if(!cur) open('Manual');
+      var tot = divs.reduce(function(a, d){ return a + d.stops.length; }, 0);
+      if(tot >= MAX_STOPS) return;
+      if(cur.stops.some(function(x){ return x.toLowerCase() === n.toLowerCase(); })){ notes.push(cur.name + ': "' + n + '" twice, kept once'); return; }
+      cur.stops.push(n);
+    });
+  });
+  divs = divs.filter(function(d){ return d.stops.length; });
+  return {divs: divs, count: divs.reduce(function(a, d){ return a + d.stops.length; }, 0), notes: notes};
+}
+/* organ → the same text format (for editing) */
+function stopListText(org){
+  return (org.divs || []).map(function(d){ return d.name + '\n' + d.stops.map(function(s){ return s.name; }).join('\n'); }).join('\n\n');
+}
+
+/* ---------- what a stop is ---------- */
+function norm(name){
+  return String(name || '').toLowerCase().replace(/[öô]/g, 'o').replace(/[üûù]/g, 'u').replace(/[äâà]/g, 'a').replace(/[éèêë]/g, 'e').replace(/[ç]/g, 'c').replace(/[‘’′´`]/g, "'");
+}
+/* first rule that fits wins; the order handles the traps (Quintadena is a flute not a quint, Nachthorn a flute not a horn,
+   Zimbelstern a bell not a Zimbel mixture, Spitz Principal a principal, Stopped Diapason a flute, Koppelflöte a flute not a coupler) */
+var DIVW = '(great|swell|choir|pedal|pedale|positiv|positive|positif|recit|grand orgue|orgue|g\\.?\\s?o\\.?|hauptwerk|schwellwerk|oberwerk|brustwerk|ruckpositiv|solo|echo|gt|sw|ch|ped|pos|hw|rp|[iv]{1,3}|p)';
+var FAM = [
+  ['tremulant',  /tremul|tremolo|tremblant|\btrem\b/],
+  ['percussion', /zimbelstern|cymbelstern|chime|\bharp\b|celesta|glocken|carillon|\bbells?\b|xylophone|\bdrums?\b|nightingale|vogelgesang/],
+  ['flute',      /quintad|quintat|koppelfl|nachthorn|gemshorn(?!\s*celeste)|cor de nuit|stopp?ed|\bstopt\b|gedackt|gedeckt|gedact|bourdon|bordun|rohr|holzged|soubasse|bouchee|fuseau|quarte de nazard|octaviante|fl(u|o)e?te\s+(a\s+)?octav|flute celeste|flute.*celeste|unda maris/],
+  ['coupler',    new RegExp('coupler|koppel\\b|unison off|\\b' + DIVW + '\\s*(/|\\bto\\b|-|–|>)\\s*' + DIVW + '\\b|\\b(great|swell|choir|pedal|positiv|solo|gt|sw|ch|ped)\\.?\\s+(sub|super|octave|unison)\\b|\\b(sub|super|octave)\\s+(great|swell|choir|pedal|positiv|solo)\\b')],
+  ['cornet',     /sesquialt|\bcornet(?!t?o?pean)|terzian|rauschpf|rauschqu/],
+  ['mixture',    /mixtur|fourniture|plein\s*jeu|scharf|cymbel|cymbale|zimbel|acuta|furniture|\bklein\s*mixt/],
+  ['mutation',   /nazard|nasard|nasat|\bquint|twelfth|tierce|\bterz|larigot|seventeenth|nineteenth|septieme|\bnone\b|\bseptime/],
+  ['reed',       /trumpet|trompet|tromba|oboe|hautbois|hoboe|krummhorn|cromorne|crumhorn|clarinet|regal|vox\s*humana|bassoon|basson|fagot|posaune|trombone|bombarde|tuba|clarion|clairon|schalmei|chalumeau|cornopean|rank+et|dulzian|english\s*horn|cor\s*anglais|french\s*horn|waldhorn|ophicleide|trompeta|chamade|heckelphon|musette|\bhorn\b|\breed\b|bombardon|zink|\bclaron/],
+  ['string',     /gamba|gambe|\bviol|violin|cello|salicional|salicet|celeste|coelestis|aeolin|dulciana|dolce|string|fugara|keraulophon|vox\s*angelica/],
+  ['principal',  /principal|prinzipal|prestant|praestant|diapason|montre|octav|oktav|fifteenth|choral\s*bass|choralbass|geigen|doublette|open\s*wood|contrabass|kontrabass|ottava|italian/],
+  ['flute',      /flute|flote|floete|flauto|flautino|fluit|tibia|melodia|clarabella|doppel|piccolo|blockfl|waldfl|querfl|lieblich|hellpfeife|sifflet|siffl|zauberfl|chimney|harmonic|spitz|hohl|subbass|sub\s*bass|\bnason|gemshorn|flageolet|fife/]
+];
+function family(name){
+  var s = norm(name);
+  for(var i = 0; i < FAM.length; i++) if(FAM[i][1].test(s)) return FAM[i][0];
+  return 'other';
+}
+function frac(a){
+  a = String(a).trim().replace(/[-–]/g, ' ').replace(/\s+/g, ' ');
+  var m = /^(\d+)(?:\s+(\d+)\/(\d+))?$/.exec(a); if(m) return +m[1] + (m[2] ? m[2] / m[3] : 0);
+  m = /^(\d+)\/(\d+)$/.exec(a); if(m) return m[1] / m[2];
+  m = /^(\d+(?:\.\d+)?)$/.exec(a); return m ? +m[1] : null;
+}
+var ROMAN = {i:1, ii:2, iii:3, iv:4, v:5, vi:6, vii:7, viii:8, ix:9, x:10};
+/* pitch in feet ("8'", "2 2/3'", "2-2/3", "16 ft", "Principal 8"); ranks for mixtures ("IV", "III-V", "3 rks") */
+function pitch(name){
+  var s = String(name || '').replace(/[‘’′´`]/g, "'");
+  var m = /(\d{1,2}(?:\s*[-–\s]\s*\d\/\d)?|\d\/\d)\s*(?:'|ft\b|foot\b|feet\b)/i.exec(s) || /\s(\d{1,2}(?:\s*[-–\s]\s*\d\/\d)?|\d\/\d)\s*$/.exec(s);
+  var p = m ? frac(m[1]) : null;
+  if(p != null && !(p > 0 && p <= 64)) p = null;
+  var r = /\b([ivx]{1,4})(?:\s*[-–]\s*([ivx]{1,4}))?\s*(?:rks?|ranks?)?\s*(?:\(|$)/i.exec(s.replace(/\d+\s*(?:'|ft)/i, ''));
+  var ranks = r && ROMAN[r[1].toLowerCase()] ? ROMAN[r[1].toLowerCase()] : null;
+  var r2 = /\b(\d)\s*(?:rks?|ranks?)\b/i.exec(s); if(!ranks && r2) ranks = +r2[1];
+  return {feet: p, ranks: ranks};
+}
+/* the words of a name, with pitch and the most common spelling differences taken out (Trompette = Trumpet, Flöte = Flute) */
+var SYN = {trompette:'trumpet', trompete:'trumpet', tromba:'trumpet', hautbois:'oboe', hoboe:'oboe', cromorne:'krummhorn', crumhorn:'krummhorn',
+  clairon:'clarion', fagott:'bassoon', basson:'bassoon', fagotto:'bassoon', posaune:'trombone', prinzipal:'principal', praestant:'prestant', montre:'principal',
+  oktav:'octave', octav:'octave', ottava:'octave', gedeckt:'gedackt', gedact:'gedackt', flote:'flute', floete:'flute', flauto:'flute', rohrflote:'rohrflute', rohrfloete:'rohrflute', spitzflote:'spitzflute', koppelflote:'koppelflute', coelestis:'celeste', oktave:'octave', oktavbass:'octavebass', prinzipalbass:'principalbass',
+  bordun:'bourdon', subbass:'bourdon', gambe:'gamba', viole:'viol', voix:'vox', mixtur:'mixture', fourniture:'mixture', nasard:'nazard', nasat:'nazard',
+  quinte:'quint', terz:'tierce', diapason:'principal'};
+function words(name){
+  return norm(name).replace(/\(.*?\)/g, ' ')
+    .replace(/\d+(\s*[-–\s]\s*\d\/\d)?\s*('|ft\b|foot\b|feet\b)?/g, ' ').replace(/\b[ivx]{1,4}(\s*[-–]\s*[ivx]{1,4})?\b/g, ' ')
+    .replace(/[^a-z ]+/g, ' ').split(/\s+/).filter(function(w){ return w && w.length > 1 && !/^(rks?|ranks?|the|of|en|de|stop)$/.test(w); })
+    .map(function(w){ return SYN[w] || w; });
+}
+/* a coupler's from/to ("Sw/Gt", "Swell to Great 4'", "Great-Pedal") as "swell>great@4" */
+var DIV_ABBR = {gt:'great', g:'great', great:'great', sw:'swell', s:'swell', swell:'swell', ch:'choir', c:'choir', choir:'choir', pos:'choir', positiv:'choir', positive:'choir',
+  ped:'pedal', p:'pedal', pedal:'pedal', solo:'solo', so:'solo', bomb:'solo', echo:'solo', i:'m1', ii:'m2', iii:'m3', iv:'m4', recit:'swell', positif:'choir', pedale:'pedal', hauptwerk:'great', hw:'great', schwellwerk:'swell', oberwerk:'swell', ruckpositiv:'choir', rp:'choir', brustwerk:'choir'};
+function couplerKey(name){
+  var s = norm(name).replace(/\bgrand\s+orgue\b|\bg\s*\.?\s*o\b\.?/g, ' great ').replace(/\./g, ' ');
+  var ws = s.split(/[^a-z0-9']+/).filter(Boolean), found = [];
+  ws.forEach(function(w){ if(DIV_ABBR[w] && found.length < 2) found.push(DIV_ABBR[w]); });
+  if(found.length < 2) return '';
+  var p = pitch(name).feet, oct = /\bsuper\b/.test(s) ? 4 : /\bsub\b/.test(s) ? 16 : p && p !== 8 ? p : 8;
+  return found[0] + '>' + found[1] + '@' + oct;
+}
+
+/* ---------- carrying a registration to another organ ---------- */
+function divMap(orgA, orgB){
+  /* each division of A → the division of B it most likely matches: same kind of name first, then the same place in the list */
+  var map = {}, usedB = {};
+  (orgA.divs || []).forEach(function(da, ia){
+    var ca = canonDiv(da.name), pick = -1;
+    if(ca) (orgB.divs || []).forEach(function(db, ib){ if(pick < 0 && canonDiv(db.name) === ca) pick = ib; });
+    if(pick < 0) (orgB.divs || []).forEach(function(db, ib){ if(pick < 0 && db.name.toLowerCase() === da.name.toLowerCase()) pick = ib; });
+    if(pick < 0 && !ca && ia < (orgB.divs || []).length && !canonDiv(orgB.divs[ia].name) && !usedB[ia]) pick = ia;
+    if(pick >= 0){ map[ia] = pick; usedB[pick] = 1; }
+  });
+  return map;
+}
+function score(a, b){   // a, b stop names; higher is closer; < 8 means "not the same thing"
+  if(a.toLowerCase() === b.toLowerCase()) return 20;
+  var fa = family(a), fb = family(b), s = 0;
+  if(fa === 'coupler' || fb === 'coupler'){ var ka = couplerKey(a); return fa === fb && ka && ka === couplerKey(b) ? 18 : 0; }
+  if(fa === 'tremulant' || fb === 'tremulant') return fa === fb ? 16 : 0;
+  if(fa !== fb) return 0;
+  s += 4;
+  var pa = pitch(a), pb = pitch(b);
+  if(fa === 'mixture' || fa === 'cornet'){   // a chorus mixture is the mixture, whatever pitch it starts at
+    s += 4; if(pa.ranks && pb.ranks && pa.ranks === pb.ranks) s += 1; if(pa.feet != null && pb.feet != null && Math.abs(pa.feet - pb.feet) < 0.01) s += 1;
+  }
+  else if(pa.feet != null && pb.feet != null){ if(Math.abs(pa.feet - pb.feet) < 0.01) s += 4; else return 0; }
+  else if(pa.feet == null && pb.feet == null) s += 1;
+  var wa = words(a), wb = words(b), same = wa.filter(function(w){ return wb.indexOf(w) >= 0; }).length;
+  if(same && same === wa.length && same === wb.length) s += 4; else if(same) s += 2;
+  return s;
+}
+/* reg = {steps:[{label, on:[stopId], piston, note}]} on orgA → the nearest stops on orgB, and the ones with no match */
+function carry(reg, orgA, orgB){
+  var dm = divMap(orgA, orgB), byId = {}, misses = [], missSeen = {};
+  (orgA.divs || []).forEach(function(d, i){ d.stops.forEach(function(s){ byId[s.id] = {div: i, name: s.name, divName: d.name}; }); });
+  var steps = (reg && reg.steps || []).map(function(st){
+    var on = [];
+    (st.on || []).forEach(function(id){
+      var a = byId[id]; if(!a) return;
+      var best = null, bestS = 7, fam = family(a.name);
+      function look(dIdx){
+        var d = orgB.divs[dIdx]; if(!d) return;
+        d.stops.forEach(function(b){ var sc = score(a.name, b.name); if(sc > bestS){ bestS = sc; best = b.id; } });
+      }
+      if(dm[a.div] != null) look(dm[a.div]);
+      /* couplers often sit in their own list on one organ and inside the manuals on another */
+      if(!best && (fam === 'coupler' || dm[a.div] == null)) (orgB.divs || []).forEach(function(d, i){ if(i !== dm[a.div] && (fam === 'coupler' || canonDiv(d.name) === 'couplers' || !canonDiv(a.divName))) look(i); });
+      if(best){ if(on.indexOf(best) < 0) on.push(best); }
+      else if(!missSeen[id]){ missSeen[id] = 1; misses.push(a.divName + ': ' + a.name); }
+    });
+    return {label: st.label || '', on: on, piston: '', note: st.note || ''};
+  });
+  return {steps: steps, misses: misses};
+}
+
+/* ---------- cleaning what comes out of storage or a backup ---------- */
+function rid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function okId(x){ return typeof x === 'string' && /^[a-z][a-z0-9]{2,40}$/.test(x); }
+function cleanOrgan(o){
+  if(!o || typeof o !== 'object' || !Array.isArray(o.divs)) return null;
+  var ids = {}, divs = [];
+  o.divs.slice(0, MAX_DIVS).forEach(function(d){
+    if(!d || !Array.isArray(d.stops)) return;
+    var st = [];
+    d.stops.slice(0, MAX_STOPS).forEach(function(s){
+      var name = cleanText(s && s.name); if(!name) return;
+      var id = okId(s.id) && !ids[s.id] ? s.id : rid('s'); ids[id] = 1; st.push({id: id, name: name});
+    });
+    if(st.length) divs.push({name: cleanText(d.name, 40) || 'Manual', stops: st});
+  });
+  if(!divs.length) return null;
+  return {id: okId(o.id) ? o.id : rid('o'), name: cleanText(o.name, 80) || 'Organ', place: cleanText(o.place, 80), builder: cleanText(o.builder, 80),
+          mem: cleanText(o.mem, 600), notes: cleanText(o.notes, 1200), sample: !!o.sample, photo: !!o.photo,
+          created: +o.created || Date.now(), touched: +o.touched || Date.now(), divs: divs};
+}
+function cleanStep(st, stopIds){
+  if(!st || typeof st !== 'object') return null;
+  var on = [];
+  (Array.isArray(st.on) ? st.on : []).forEach(function(id){ if(stopIds[id] && on.indexOf(id) < 0) on.push(id); });
+  return {label: cleanText(st.label, 40), on: on, piston: cleanText(st.piston, 60), note: cleanText(st.note, 300)};
+}
+function cleanPiece(p, organsById){
+  if(!p || typeof p !== 'object') return null;
+  var regs = {};
+  if(p.regs && typeof p.regs === 'object') Object.keys(p.regs).forEach(function(oid){
+    var org = organsById[oid], r = p.regs[oid]; if(!org || !r || !Array.isArray(r.steps)) return;
+    var ids = {}; org.divs.forEach(function(d){ d.stops.forEach(function(s){ ids[s.id] = 1; }); });
+    var steps = r.steps.slice(0, MAX_STEPS).map(function(s){ return cleanStep(s, ids); }).filter(Boolean);
+    if(steps.length) regs[oid] = {steps: steps, t: +r.t || 0};
+  });
+  return {id: okId(p.id) ? p.id : rid('p'), title: cleanText(p.title, 100) || 'Untitled piece', composer: cleanText(p.composer, 80),
+          sample: !!p.sample, created: +p.created || Date.now(), touched: +p.touched || Date.now(), regs: regs};
+}
+function cleanState(st){
+  if(!st || st.v !== 1 || !Array.isArray(st.organs) || !Array.isArray(st.pieces)) return null;
+  var orgs = [], by = {}, pcs = [], pid = {};
+  st.organs.slice(0, 300).forEach(function(o){ o = cleanOrgan(o); if(o && !by[o.id]){ by[o.id] = o; orgs.push(o); } });
+  st.pieces.slice(0, 3000).forEach(function(p){ p = cleanPiece(p, by); if(p && !pid[p.id]){ pid[p.id] = 1; pcs.push(p); } });
+  return {v: 1, organs: orgs, pieces: pcs, lastEdit: +st.lastEdit || 0, cur: okId(st.cur) && by[st.cur] ? st.cur : ''};
+}
+/* a new stop list for an organ that already has registrations: stops keep their id when the division and name still match */
+function relist(org, parsed){
+  var old = {}, oldByName = {};
+  (org.divs || []).forEach(function(d){ d.stops.forEach(function(s){ old[canonDiv(d.name) + '|' + d.name.toLowerCase() + '|' + s.name.toLowerCase()] = s.id; (oldByName[s.name.toLowerCase()] = oldByName[s.name.toLowerCase()] || []).push(s.id); }); });
+  var used = {}, kept = 0;
+  var divs = parsed.divs.map(function(d){
+    return {name: d.name, stops: d.stops.map(function(n){
+      var id = old[canonDiv(d.name) + '|' + d.name.toLowerCase() + '|' + n.toLowerCase()];
+      if(!id || used[id]){ var c = (oldByName[n.toLowerCase()] || []).filter(function(x){ return !used[x]; }); id = c.length === 1 ? c[0] : null; }
+      if(id && !used[id]){ used[id] = 1; kept++; } else id = rid('s');
+      return {id: id, name: n};
+    })};
+  });
+  return {divs: divs, kept: kept};
+}
+/* one line per division: "Great: Principal 8', Octave 4'" */
+function regLines(org, step){
+  var on = {}; (step.on || []).forEach(function(id){ on[id] = 1; });
+  return (org.divs || []).map(function(d){
+    var xs = d.stops.filter(function(s){ return on[s.id]; }).map(function(s){ return s.name; });
+    return xs.length ? {div: d.name, stops: xs} : null;
+  }).filter(Boolean);
+}
+
+return {parseStopList:parseStopList, stopListText:stopListText, canonDiv:canonDiv, isHeader:isHeader, cleanStop:cleanStop, family:family, pitch:pitch, words:words,
+        couplerKey:couplerKey, score:score, divMap:divMap, carry:carry, cleanOrgan:cleanOrgan, cleanPiece:cleanPiece, cleanState:cleanState, relist:relist,
+        regLines:regLines, rid:rid, MAX_STOPS:MAX_STOPS, MAX_STEPS:MAX_STEPS};
+})();
+/*CORE-END*/
+</script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var SITE = 'https://samsbench.com/stop-book/';
+var APP_KEY = 'stop-book';
+var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_eTAerQ0zMsReXU6/';
+var PRICE = '$12';
+var FREE_ORGANS = 2;
+var KEY = 'sb.v1', PROKEY = 'sb.pro', PHOTO = 'sb.ph.';
+/* gift codes are checked by app-bizz-api (11-25 attack fix #6): build.py writes their fingerprints to gift_hashes.json, never into this page */
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+
+/* ---------- measurement (GoatCounter). ?via= follows the visitor down the funnel (treadle-mark / fair-season pattern) ----------
+   Letters: each recipient has their own code sb + 3 characters (sbk7q) and passes on sbk7q-s (the share button).
+   The landing event keeps the personal code (via-sbk7q / via-sbk7q-s); funnel events carry the group (.sbmail / .sbshare) so a test is one row.
+   A browser that came in on sbk7q and then opens sbk7q-s is the recipient checking their own link: not a pass-on.
+   The source is kept 60 days in this browser: the real use is at the console on Sunday, not when the letter is read. */
+var GC_CODE = 'stopbook';
+var VIA_EV = '', OWN_RE = /^(sb[a-z0-9]{3}|sbb\d{4})(-s)?$/;
+function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (/^sbb\d{4}$/.test(m[1]) ? 'sbb' : 'sb') + (m[2] ? 'share' : 'mail') : v; }   // letter codes never start sbb+digit (make_letters.py)
+function ownCodes(){ try{ var a = JSON.parse(localStorage.getItem('sb.vias') || '[]'); return Array.isArray(a) ? a.filter(function(x){ var m = OWN_RE.exec(x); return m && !m[2]; }) : []; }catch(e){ return []; } }
+var SRC = (function(){ try{
+  var q = new URLSearchParams(location.search), v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || (q.get('a') ? 'aff' : '');
+  VIA_EV = v;
+  var m = OWN_RE.exec(v), seen = ownCodes();
+  try{ if(m && !m[2] && seen.indexOf(v) < 0){ seen.push(v); localStorage.setItem('sb.vias', JSON.stringify(seen.slice(-20))); } }catch(e){}
+  if(m && m[2] && seen.indexOf(m[1]) >= 0){ VIA_EV = ''; v = m[1]; }   // own share link: still their own visit
+  if(v){ try{ localStorage.setItem('sb.src', JSON.stringify({v:v, t:Date.now()})); }catch(e){} try{ sessionStorage.setItem('sb.src', v); }catch(e){} return viaGroup(v); }
+  var s = ''; try{ s = sessionStorage.getItem('sb.src') || ''; }catch(e){}
+  if(!s){ try{ var o = JSON.parse(localStorage.getItem('sb.src') || 'null'); if(o && typeof o.v === 'string' && Date.now() - o.t < 60 * 864e5) s = o.v; }catch(e){} }
+  return viaGroup(s);
+}catch(e){ return ''; } })();
+var SELFTEST = SRC.indexOf('selftest') === 0;
+try{ if(new URLSearchParams(location.search).has('skipgc') || localStorage.getItem('skipgc')) GC_CODE = ''; }catch(e){}
+/* count a letter-link visit only once a person is there (click, key, scroll, touch, or 8 s with the page in front), so mail scanners don't count;
+   a pass-on visit (-s) counts once per browser. Self-tests fire at once. */
+function fireVia(){
+  if(SELFTEST){ track('via-' + VIA_EV); return; }
+  var shareOnce = /-s$/.test(VIA_EV) || VIA_EV === 'share', done = false, shown = 0, tick = null;
+  if(shareOnce){ try{ var sv = JSON.parse(localStorage.getItem('sb.sv') || '[]'); if(Array.isArray(sv) && sv.indexOf(VIA_EV) >= 0) return; }catch(e){} }
+  function go(){
+    if(done) return; done = true; clearInterval(tick);
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.removeEventListener(t, go, true); });
+    if(shareOnce){ try{ var a = JSON.parse(localStorage.getItem('sb.sv') || '[]'); if(!Array.isArray(a)) a = []; a.push(VIA_EV); localStorage.setItem('sb.sv', JSON.stringify(a.slice(-20))); }catch(e){} }
+    track('via-' + VIA_EV);
+  }
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.addEventListener(t, go, {capture: true, passive: true}); });
+  tick = setInterval(function(){ if(document.visibilityState === 'visible' && ++shown >= 8) go(); }, 1000);
+}
+function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length ? own[own.length - 1] + '-s' : 'share'); }
+/* funnel: tool-start → organ-made (an own organ with 3+ stops) → reg-saved (2+ stops drawn for a piece on it) → organ-2 (a second own organ)
+   → carry-own (a registration carried between two own organs) / print-own (a sheet printed for an own organ) → resumed (back another day and kept going) → buy */
+var FUNNEL_EV = {'tool-start':1, 'organ-made':1, 'piece-made':1, 'reg-saved':1, 'organ-2':1, 'carry-own':1, 'print-own':1, 'resumed':1, 'organ-3':1,
+                 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
+var ALL_EVENTS = ['tool-start','sample-open','organ-made','piece-made','reg-saved','organ-2','organ-3','carry-own','carry-sample','print-own','print-piece','print-sample','resumed',
+                  'list-starter','list-edit','photo-add','step-add','piston-set','copy-text','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss',
+                  'share-copy','backup','restore'];
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0;
+/* one hit every 700 ms, the first 1.5 s after count.js loads: GoatCounter drops hits above ~4/s per visitor (bizz-handbell 11-24).
+   Self-tests send only "<event>.selftest*"; ?skipgc or localStorage.skipgc sends nothing. */
+function track(name){
+  try{
+    if(!GC_CODE) return;
+    if(SELFTEST){ QUEUE.push(name.indexOf('via-') === 0 ? name : name + '.' + SRC); drain(); return; }
+    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
+    QUEUE.push(name); drain();
+  }catch(e){}
+}
+function drain(){
+  if(SENDING || !QUEUE.length) return;
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++WAITS > 75){ QUEUE.length = 0; return; } SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  if(!GC_READY) GC_READY = Date.now();
+  if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
+  var n = QUEUE.shift(); SENDING = true;
+  try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
+  setTimeout(function(){ SENDING = false; drain(); }, 700);
+}
+function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* once per browser, ever: these count people, not visits */
+var EVER = (function(){ try{ var o = JSON.parse(localStorage.getItem('sb.ever') || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } })();
+function trackEver(name){ if(SELFTEST){ trackOnce(name); return; } if(EVER[name] || ONCE[name]) return; ONCE[name] = 1; EVER[name] = 1; try{ localStorage.setItem('sb.ever', JSON.stringify(EVER)); }catch(e){} track(name); }
+/* buy-click: the page is about to leave for Whop, so it can't wait in the queue: sent at once, tagged copy first */
+function trackNow(name){
+  try{
+    if(!GC_CODE) return;
+    if(SELFTEST || !(window.goatcounter && window.goatcounter.count)){ track(name); return; }
+    var list = SRC && FUNNEL_EV[name] ? [name + '.' + SRC, name] : [name];
+    list.forEach(function(n){ window.goatcounter.count({path: n, title: n, event: true}); });
+  }catch(e){}
+}
+/* someone is really here (a mail scanner that renders the page never presses, scrolls or touches anything) */
+var HUMAN = false, onHuman = [];
+['pointerdown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
+function started(){ trackEver('tool-start'); }
+
+/* ---------- state ---------- */
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; }catch(e){ return false; } }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+var STORAGE_WORKS = (function(){ try{ localStorage.setItem('sb.t', '1'); localStorage.removeItem('sb.t'); return true; }catch(e){ return false; } })();
+function loadState(){ try{ var t = localStorage.getItem(KEY); return t ? SB.cleanState(JSON.parse(t)) : null; }catch(e){ return null; } }
+var S = loadState() || {v: 1, organs: [], pieces: [], lastEdit: 0, cur: ''};
+var PRO = lsGet(PROKEY, {}) || {};
+function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
+var SAVE_OK = true;
+function save(){ var ok = lsSet(KEY, S); if(ok !== SAVE_OK || !ok){ SAVE_OK = ok; showSave(); } return ok; }
+function showSave(){ $('noSave').classList.toggle('hide', SAVE_OK); if(!SAVE_OK) $('noSave').scrollIntoView({block:'nearest'}); }
+function organ(id){ for(var i = 0; i < S.organs.length; i++) if(S.organs[i].id === id) return S.organs[i]; return null; }
+function piece(id){ for(var i = 0; i < S.pieces.length; i++) if(S.pieces[i].id === id) return S.pieces[i]; return null; }
+function ownOrgans(){ return S.organs.filter(function(o){ return !o.sample; }); }
+function stopCount(o){ return o.divs.reduce(function(a, d){ return a + d.stops.length; }, 0); }
+function say(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+
+/* ---------- starter and sample lists (generic: no maker's real spec is claimed) ---------- */
+var STARTERS = {
+  pipe2: "Great\nPrincipal 8'\nRohr Flute 8'\nOctave 4'\nSpitz Flute 4'\nFifteenth 2'\nMixture III\nTrumpet 8'\n\nSwell\nGedackt 8'\nViola 8'\nViola Celeste 8'\nPrincipal 4'\nKoppel Flute 4'\nNazard 2 2/3'\nBlockflöte 2'\nOboe 8'\nTremulant\n\nPedal\nSubbass 16'\nPrincipal 8'\nGedackt 8'\nChoral Bass 4'\nTrombone 16'\n\nCouplers\nSwell to Great\nGreat to Pedal\nSwell to Pedal",
+  elec2: "Great\nDiapason 8'\nFlute 8'\nOctave 4'\nFlute 4'\nFifteenth 2'\nMixture IV\nTrumpet 8'\nChimes\nTremulant\n\nSwell\nBourdon 16'\nGedackt 8'\nViola 8'\nCeleste 8'\nPrincipal 4'\nFlute 4'\nNazard 2 2/3'\nBlockflöte 2'\nOboe 8'\nTremulant\n\nPedal\nContrabass 16'\nSubbass 16'\nOctave 8'\nFlute 8'\nChoral Bass 4'\nTrombone 16'\n\nCouplers\nSwell to Great\nGreat to Pedal\nSwell to Pedal",
+  pipe3: "Great\nBourdon 16'\nPrincipal 8'\nHarmonic Flute 8'\nGedackt 8'\nOctave 4'\nRohr Flute 4'\nTwelfth 2 2/3'\nFifteenth 2'\nMixture IV\nTrumpet 8'\n\nSwell\nLieblich Gedackt 16'\nGeigen Principal 8'\nStopped Flute 8'\nViole de Gambe 8'\nVoix Celeste 8'\nPrincipal 4'\nFlute 4'\nOctavin 2'\nPlein Jeu IV\nBassoon 16'\nTrompette 8'\nOboe 8'\nClarion 4'\nTremulant\n\nChoir\nGedackt 8'\nDulciana 8'\nUnda Maris 8'\nPrincipal 4'\nKoppel Flute 4'\nNazard 2 2/3'\nBlockflöte 2'\nTierce 1 3/5'\nKrummhorn 8'\nTremulant\n\nPedal\nPrincipal 16'\nSubbass 16'\nOctave 8'\nBass Flute 8'\nChoral Bass 4'\nMixture III\nTrombone 16'\nTrumpet 8'\n\nCouplers\nSwell to Great\nChoir to Great\nSwell to Choir\nGreat to Pedal\nSwell to Pedal\nChoir to Pedal\nSwell to Swell 4'"
+};
+function sampleState(){
+  function mk(id, name, place, builder, text, mem){
+    var p = SB.parseStopList(text);
+    return SB.cleanOrgan({id: id, name: name, place: place, builder: builder, mem: mem, sample: true,
+      divs: p.divs.map(function(d, i){ return {name: d.name, stops: d.stops.map(function(n, j){ return {id: id + 'd' + i + 's' + j, name: n}; })}; })});
+  }
+  var a = mk('osampa', 'Example: St. Mark\'s', 'Your town', 'Pipe organ, 2 manuals', STARTERS.pipe2, '8 memory levels, mine is level 3. Generals 1–8.');
+  var b = mk('osampb', 'Example: Riverside chapel', 'Across town', 'Electronic, 2 manuals', STARTERS.elec2, 'Pistons are fixed presets, no memory.');
+  function ids(o, names){ var out = []; o.divs.forEach(function(d){ d.stops.forEach(function(s){ if(names.indexOf(d.name + ':' + s.name) >= 0) out.push(s.id); }); }); return out; }
+  var reg = {steps: [
+    {label: 'Introduction', on: ids(a, ["Great:Principal 8'", "Great:Octave 4'", "Great:Fifteenth 2'", "Swell:Gedackt 8'", "Swell:Principal 4'", "Pedal:Subbass 16'", "Pedal:Principal 8'", 'Couplers:Swell to Great', 'Couplers:Great to Pedal']), piston: 'Level 3 · General 4', note: ''},
+    {label: 'Verse 3 (quiet)', on: ids(a, ["Swell:Gedackt 8'", "Swell:Viola 8'", "Swell:Viola Celeste 8'", 'Swell:Tremulant', "Pedal:Gedackt 8'", 'Couplers:Swell to Pedal']), piston: 'Level 3 · General 2', note: 'Swell box half closed'},
+    {label: 'Last verse', on: ids(a, ["Great:Principal 8'", "Great:Octave 4'", "Great:Fifteenth 2'", 'Great:Mixture III', "Great:Trumpet 8'", "Swell:Gedackt 8'", "Swell:Principal 4'", "Swell:Oboe 8'", "Pedal:Subbass 16'", "Pedal:Principal 8'", "Pedal:Choral Bass 4'", "Pedal:Trombone 16'", 'Couplers:Swell to Great', 'Couplers:Great to Pedal']), piston: 'Level 3 · General 7', note: 'Add Trumpet for the last line only'}]};
+  return {organs: [a, b], piece: {id: 'psamp', title: 'Example: a four-verse hymn', composer: '', sample: true, regs: {osampa: reg}}};
+}
+
+/* ---------- home ---------- */
+function regCount(o){ return S.pieces.filter(function(p){ return p.regs[o.id]; }).length; }
+function renderHome(){
+  var has = S.organs.length > 0;
+  $('orgSec').classList.toggle('hide', !has);
+  $('pieceSec').classList.toggle('hide', !has);
+  $('orgList').innerHTML = S.organs.map(function(o){
+    var n = regCount(o);
+    return '<div class="ocard"><h3>' + esc(o.name) + (o.sample ? '<span class="tag">example</span>' : '') + '</h3>' +
+      '<div class="meta">' + esc([o.place, o.builder].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="meta">' + o.divs.length + ' divisions · ' + stopCount(o) + ' stops · ' + n + (n === 1 ? ' piece' : ' pieces') + ' registered</div>' +
+      '<div class="row"><button type="button" class="btn small ghost" data-edit="' + o.id + '">Stops &amp; notes</button>' +
+      '<button type="button" class="btn small ghost" data-print="' + o.id + '"' + (n ? '' : ' disabled') + '>Print sheet</button></div></div>';
+  }).join('');
+  var q = ($('pFind').value || '').toLowerCase().trim();
+  $('pFind').classList.toggle('hide', S.pieces.length < 8);
+  var ps = S.pieces.slice().sort(function(a, b){ return b.touched - a.touched; }).filter(function(p){ return !q || (p.title + ' ' + p.composer).toLowerCase().indexOf(q) >= 0; });
+  $('pList').innerHTML = ps.length ? ps.map(function(p){
+    var chips = S.organs.map(function(o){ return p.regs[o.id] ? '<span class="chip">' + esc(o.name) + '</span>' : ''; }).join('');
+    return '<div class="prow"><div><button type="button" class="t" data-open="' + p.id + '">' + esc(p.title) + (p.composer ? ' · <span style="font-weight:500">' + esc(p.composer) + '</span>' : '') + '</button>' +
+      '<div class="chips">' + (chips || '<span class="chip none">no registration yet</span>') + '</div></div>' +
+      '<button type="button" class="btn small" data-open="' + p.id + '">Open</button></div>';
+  }).join('') : (q ? '<p>No piece matches.</p>' : '<p>No pieces yet. Add the hymns and voluntaries you play.</p>');
+}
+$('orgList').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.edit) openOrgan(b.dataset.edit);
+  if(b.dataset.print) printOrgan(b.dataset.print);
+});
+$('pList').addEventListener('click', function(e){ var b = e.target.closest('[data-open]'); if(b) openPiece(b.dataset.open); });
+$('pFind').addEventListener('input', renderHome);
+function addPiece(){
+  var t = $('pTitle').value.replace(/\s+/g, ' ').trim();
+  if(!t){ $('pTitle').focus(); say('Type the name of the hymn or piece.'); return; }
+  if(!S.organs.length){ say('Add an organ first.'); return; }
+  var p = SB.cleanPiece({id: SB.rid('p'), title: t, composer: $('pComp').value, regs: {}}, {});
+  S.pieces.push(p); save(); started();
+  if(ownOrgans().length) trackEver('piece-made');
+  $('pTitle').value = ''; $('pComp').value = '';
+  openPiece(p.id);
+}
+$('pAdd').addEventListener('click', addPiece);
+['pTitle', 'pComp'].forEach(function(id){ $(id).addEventListener('keydown', function(e){ if(e.key === 'Enter') addPiece(); }); });
+$('waySample').addEventListener('click', function(){
+  started(); trackOnce('sample-open');
+  var sm = sampleState();
+  sm.organs.forEach(function(o){ if(!organ(o.id)) S.organs.push(o); });
+  if(!piece('psamp')) S.pieces.push(SB.cleanPiece(sm.piece, {osampa: organ('osampa'), osampb: organ('osampb')}));
+  save(); renderHome();
+  S.cur = 'osampb'; openPiece('psamp');
+});
+
+/* ---------- organ editor ---------- */
+var EDIT = null, PHOTO_NEW = null;   // EDIT: organ id being edited, '' for new
+function openOrgan(id){
+  if(id === '' && !isPro() && ownOrgans().length >= FREE_ORGANS){ proGate('A ' + (FREE_ORGANS + 1) + 'rd organ'); return; }
+  started();
+  var o = id ? organ(id) : null; EDIT = o ? o.id : ''; PHOTO_NEW = null;
+  $('oTitle').textContent = o ? 'Stops and notes' : 'Add an organ';
+  $('oName').value = o ? o.name : ''; $('oPlace').value = o ? o.place : ''; $('oBuilder').value = o ? o.builder : '';
+  $('oList').value = o ? SB.stopListText(o) : ''; $('oMem').value = o ? o.mem : ''; $('oNotes').value = o ? o.notes : '';
+  $('oStarter').value = ''; $('oMsg').textContent = ''; $('oPhoto').value = '';
+  $('oDel').classList.toggle('hide', !o); $('oPrintBtn').classList.toggle('hide', !o || !regCount(o));
+  var ph = o && o.photo ? lsGet(PHOTO + o.id, null) : null;
+  $('oPhotoShow').innerHTML = ph ? '<img alt="Stop jambs" src="' + esc(ph) + '"><button type="button" class="btn small ghost" id="oPhotoDel" style="margin-top:6px">Remove photo</button>' : '';
+  preview();
+  try{ $('orgDlg').showModal(); }catch(e){ $('orgDlg').setAttribute('open', ''); }
+  setTimeout(function(){ (o ? $('oList') : $('oName')).focus(); }, 30);
+}
+function closeOrgan(){ try{ $('orgDlg').close(); }catch(e){ $('orgDlg').removeAttribute('open'); } }
+$('wayOrgan').addEventListener('click', function(){ openOrgan(''); });
+$('btnAddOrgan').addEventListener('click', function(){ openOrgan(''); });
+$('oCancel').addEventListener('click', closeOrgan);
+var FAMNAME = {principal:'principal', flute:'flute', string:'string', reed:'reed', mixture:'mixture', mutation:'mutation', tremulant:'tremulant', coupler:'coupler', percussion:'percussion', other:''};
+function preview(){
+  var p = SB.parseStopList($('oList').value);
+  if(!p.count){ $('oPrev').innerHTML = '<p class="hint">Your divisions and stops show up here as you type.</p>'; return p; }
+  $('oPrev').innerHTML = '<p style="margin:0"><b>' + p.divs.length + ' divisions, ' + p.count + ' stops</b></p>' + p.divs.map(function(d){
+    return '<h4>' + esc(d.name) + '</h4><ol>' + d.stops.map(function(s){ var f = SB.family(s); return '<li class="f-' + f + '" style="color:var(--fam)">' + esc(s) + (FAMNAME[f] ? '<span>' + FAMNAME[f] + '</span>' : '') + '</li>'; }).join('') + '</ol>';
+  }).join('') + (p.notes.length ? '<p class="hint">' + p.notes.map(esc).join('<br>') + '</p>' : '') +
+  (p.divs.length === 1 && p.count > 6 ? '<p class="hint err">Everything is in one division. Put Great, Swell, Pedal… on their own lines above their stops.</p>' : '');
+  return p;
+}
+$('oList').addEventListener('input', preview);
+$('oStarter').addEventListener('change', function(){
+  var k = this.value; if(!k) return;
+  if($('oList').value.trim() && !confirm('Replace the stop list you typed with the typical one?')){ this.value = ''; return; }
+  $('oList').value = STARTERS[k]; preview(); trackOnce('list-starter'); this.value = '';
+  say('Now change it to match the console: delete what isn\'t there, add what is.');
+});
+$('oPhotoShow').addEventListener('click', function(e){ if(e.target.id === 'oPhotoDel'){ PHOTO_NEW = ''; $('oPhotoShow').innerHTML = '<p class="hint">Photo will be removed when you save.</p>'; } });
+$('oPhoto').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function(){
+    var k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    PHOTO_NEW = c.toDataURL('image/jpeg', 0.72);
+    $('oPhotoShow').innerHTML = '<img alt="Stop jambs" src="' + PHOTO_NEW + '">';
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); $('oMsg').innerHTML = '<span class="err">That file isn\'t a picture this browser can open.</span>'; };
+  img.src = url;
+});
+$('oSave').addEventListener('click', function(){
+  var p = preview(), name = $('oName').value.replace(/\s+/g, ' ').trim();
+  if(!name){ $('oMsg').innerHTML = '<span class="err">Give the organ a name, like the church.</span>'; $('oName').focus(); return; }
+  if(!p.count){ $('oMsg').innerHTML = '<span class="err">Type its stops, or start from a typical list.</span>'; $('oList').focus(); return; }
+  var o = EDIT ? organ(EDIT) : null, dropped = 0;
+  if(o){
+    var before = {}; o.divs.forEach(function(d){ d.stops.forEach(function(s){ before[s.id] = 1; }); });
+    var r = SB.relist(o, p), after = {};
+    r.divs.forEach(function(d){ d.stops.forEach(function(s){ after[s.id] = 1; }); });
+    S.pieces.forEach(function(pc){ var rg = pc.regs[o.id]; if(!rg) return; rg.steps.forEach(function(st){ var n0 = st.on.length; st.on = st.on.filter(function(id){ return after[id]; }); dropped += n0 - st.on.length; }); });
+    o.divs = r.divs; if(Object.keys(before).length) trackOnce('list-edit');
+  } else {
+    if(!isPro() && ownOrgans().length >= FREE_ORGANS){ proGate('A ' + (FREE_ORGANS + 1) + 'rd organ'); return; }
+    o = {id: SB.rid('o'), created: Date.now(), divs: SB.relist({divs: []}, p).divs}; S.organs.push(o);
+  }
+  o.name = name.slice(0, 80); o.place = $('oPlace').value.trim().slice(0, 80); o.builder = $('oBuilder').value.trim().slice(0, 80);
+  o.mem = $('oMem').value.trim().slice(0, 600); o.notes = $('oNotes').value.trim().slice(0, 1200); o.touched = Date.now();
+  var clean = SB.cleanOrgan(o); Object.keys(clean).forEach(function(k){ o[k] = clean[k]; });
+  if(PHOTO_NEW === ''){ try{ localStorage.removeItem(PHOTO + o.id); }catch(e){} o.photo = false; }
+  else if(PHOTO_NEW){ if(lsSet(PHOTO + o.id, PHOTO_NEW)){ o.photo = true; trackOnce('photo-add'); } else say('The photo is too big for this browser\'s storage; the organ is saved without it.'); }
+  if(!save()) return;
+  started();
+  var own = ownOrgans();
+  if(!o.sample && stopCount(o) >= 3){ trackEver('organ-made'); if(own.length >= 2) trackEver('organ-2'); if(own.length >= 3) trackEver('organ-3'); }
+  closeOrgan(); renderHome();
+  if(CUR){ S.cur = o.id; renderReg(); }
+  say(dropped ? 'Saved. ' + dropped + ' drawn stops that are no longer in the list were taken out of your registrations.' : 'Organ saved.');
+  if(!EDIT && !CUR){ setTimeout(function(){ $('pTitle').focus(); }, 60); $('openMsg').innerHTML = S.pieces.length ? '' : '<p class="note">Now add a piece below, then tap the stops you use for it on ' + esc(o.name) + '.</p>'; }
+});
+$('oDel').addEventListener('click', function(){
+  var o = organ(EDIT); if(!o) return;
+  var n = regCount(o);
+  if(!confirm('Delete ' + o.name + (n ? ' and your registrations for ' + n + ' pieces on it' : '') + '?')) return;
+  S.organs = S.organs.filter(function(x){ return x.id !== o.id; });
+  S.pieces.forEach(function(p){ delete p.regs[o.id]; });
+  S.pieces = S.pieces.filter(function(p){ return !(p.sample && !Object.keys(p.regs).length && !S.organs.some(function(x){ return x.sample; })); });
+  try{ localStorage.removeItem(PHOTO + o.id); }catch(e){}
+  if(S.cur === o.id) S.cur = '';
+  save(); closeOrgan(); if(CUR){ if(S.organs.length) renderReg(); else goHome(); } renderHome();
+});
+$('oPrintBtn').addEventListener('click', function(){ var id = EDIT; closeOrgan(); printOrgan(id); });
+
+/* ---------- the registration screen ---------- */
+var CUR = null, STEP = 0;   // CUR: piece id
+function curOrgan(p){
+  var o = organ(S.cur);
+  if(!o){ var withReg = S.organs.filter(function(x){ return p.regs[x.id]; }); o = withReg[0] || S.organs[0]; S.cur = o ? o.id : ''; }
+  return o;
+}
+function openPiece(id){
+  var p = piece(id); if(!p) return;
+  if(!S.organs.length){ say('Add an organ first.'); return; }
+  CUR = id; STEP = 0; started();
+  $('home').classList.add('hide'); $('reg').classList.remove('hide');
+  renderReg(); window.scrollTo(0, 0);
+  try{ history.pushState({reg: 1}, '', '#piece'); }catch(e){}
+}
+function goHome(fromPop){
+  CUR = null; $('reg').classList.add('hide'); $('home').classList.remove('hide'); renderHome();
+  if(!fromPop) try{ if(location.hash === '#piece') history.back(); }catch(e){}
+}
+window.addEventListener('popstate', function(){ if(CUR) goHome(true); });
+$('rHome').addEventListener('click', function(){ goHome(false); });
+function regOf(p, o){ return p.regs[o.id] || null; }
+function renderReg(){
+  var p = piece(CUR); if(!p){ goHome(); return; }
+  var o = curOrgan(p); if(!o){ goHome(); return; }
+  var r = regOf(p, o), steps = r ? r.steps : [{label: '', on: [], piston: '', note: ''}];
+  if(STEP >= steps.length) STEP = steps.length - 1;
+  var st = steps[STEP];
+  $('rTitle').textContent = p.title + (p.composer ? ' · ' + p.composer : '');
+  $('rOrgs').innerHTML = S.organs.map(function(x){
+    return '<button type="button" role="tab" class="otab' + (x.id === o.id ? ' cur' : '') + '" aria-selected="' + (x.id === o.id) + '" data-org="' + x.id + '">' + esc(x.name) + (p.regs[x.id] ? '<i aria-label="has a registration">●</i>' : '') + '</button>';
+  }).join('') + '<button type="button" class="otab" data-org="+">+ organ</button>';
+  $('rSteps').innerHTML = steps.map(function(s, i){ return '<button type="button" class="step' + (i === STEP ? ' cur' : '') + '" data-step="' + i + '">' + (i + 1) + (s.label ? ' · ' + esc(s.label) : '') + '</button>'; }).join('') +
+    '<button type="button" class="step add" data-step="+">+ Registration change</button>';
+  $('sLabel').value = st.label; $('sPiston').value = st.piston; $('sNote').value = st.note;
+  var on = {}; st.on.forEach(function(id){ on[id] = 1; });
+  $('rConsole').innerHTML = o.divs.map(function(d){
+    var n = d.stops.filter(function(s){ return on[s.id]; }).length;
+    return '<div class="div"><h3>' + esc(d.name) + '<small>' + (n ? n + ' drawn' : '') + '</small></h3><div class="knobs">' + d.stops.map(function(s){
+      var f = SB.family(s.name), pt = SB.pitch(s.name), face = pt.feet != null ? fmtFeet(pt.feet) : pt.ranks ? roman(pt.ranks) : f === 'tremulant' ? 'Trem' : f === 'coupler' ? '⇄' : '•';
+      return '<button type="button" class="knob f-' + f + (f === 'coupler' ? ' cpl' : '') + (on[s.id] ? ' on' : '') + '" aria-pressed="' + !!on[s.id] + '" data-stop="' + s.id + '"><span class="face" aria-hidden="true">' + esc(face) + '</span><span class="nm">' + esc(s.name) + '</span></button>';
+    }).join('') + '</div></div>';
+  }).join('');
+  var lines = SB.regLines(o, st);
+  $('rSum').innerHTML = '<h3 style="margin:0 0 4px">' + esc(o.name) + (st.label ? ' · ' + esc(st.label) : '') + '</h3>' + (lines.length ? lines.map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') : '<p>Nothing drawn yet. Tap the stops you use.</p>') +
+    (st.piston ? '<p><b>Piston:</b> ' + esc(st.piston) + '</p>' : '') + (st.note ? '<p><b>Note:</b> ' + esc(st.note) + '</p>' : '');
+  /* the other organs this piece has a registration on: to look at, or to start from */
+  var others = S.organs.filter(function(x){ return x.id !== o.id && p.regs[x.id]; });
+  var empty = !r || r.steps.every(function(s){ return !s.on.length; });
+  $('rCarry').classList.toggle('hide', !(empty && others.length));
+  if(empty && others.length){
+    $('rCarry').innerHTML = '<h3>No registration for this piece on ' + esc(o.name) + ' yet.</h3><p style="margin:0 0 10px">Start from the one you made on another organ: Stop Book draws the nearest stops here (same family, same pitch) and lists what it couldn\'t match. Then check it by ear.</p><div class="row">' +
+      others.map(function(x){ return '<button type="button" class="btn small" data-carry="' + x.id + '">Start from ' + esc(x.name) + '</button>'; }).join('') + '</div><div id="rMiss"></div>';
+  }
+  $('rOthers').innerHTML = others.length ? '<h3 style="margin:0 0 8px">On your other organs</h3>' + others.map(function(x){
+    var rr = p.regs[x.id];
+    return '<details><summary>' + esc(x.name) + ' · ' + rr.steps.length + (rr.steps.length === 1 ? ' registration' : ' registrations') + '</summary>' + rr.steps.map(function(s, i){
+      var ls = SB.regLines(x, s);
+      return '<p style="margin:8px 0 2px"><b>' + (i + 1) + (s.label ? ' · ' + esc(s.label) : '') + '</b>' + (s.piston ? ' · ' + esc(s.piston) : '') + '</p>' + ls.map(function(l){ return '<div>' + esc(l.div) + ': ' + esc(l.stops.join(', ')) + '</div>'; }).join('') + (s.note ? '<div><i>' + esc(s.note) + '</i></div>' : '');
+    }).join('') + (empty ? '' : '<button type="button" class="btn small ghost" style="margin-top:8px" data-carry="' + x.id + '">Replace this organ\'s with one carried from ' + esc(x.name) + '</button>') + '</details>';
+  }).join('') : '';
+  $('rDelStep').classList.toggle('hide', steps.length < 2);
+  $('rSaved').textContent = r ? 'Saved on this device' : '';
+}
+function fmtFeet(f){
+  var w = Math.floor(f + 1e-9), fr = f - w, F = [[1/3, '⅓'], [2/3, '⅔'], [3/5, '⅗'], [1/2, '½'], [1/7, '⅐'], [4/7, '4/7'], [1/9, '⅑'], [7/9, '7/9']];
+  for(var i = 0; i < F.length; i++) if(Math.abs(fr - F[i][0]) < 0.01) return (w ? w : '') + F[i][1] + "'";
+  return (Math.round(f * 100) / 100) + "'";
+}
+function roman(n){ return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n] || String(n); }
+function ensureReg(p, o){
+  if(!p.regs[o.id]) p.regs[o.id] = {steps: [{label: '', on: [], piston: '', note: ''}], t: Date.now()};
+  return p.regs[o.id];
+}
+function touched(p, o){
+  var now = Date.now();
+  if(!o.sample && S.lastEdit && now - S.lastEdit >= 6 * 3600e3) trackEver('resumed');
+  if(!o.sample) S.lastEdit = now;
+  p.touched = now; p.regs[o.id].t = now;
+  if(save()) $('rSaved').textContent = 'Saved on this device';
+}
+$('rConsole').addEventListener('click', function(e){
+  var b = e.target.closest('[data-stop]'); if(!b) return;
+  var p = piece(CUR), o = curOrgan(p), r = ensureReg(p, o), st = r.steps[STEP], id = b.dataset.stop, i = st.on.indexOf(id);
+  if(i >= 0) st.on.splice(i, 1); else st.on.push(id);
+  b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
+  touched(p, o);
+  if(!o.sample && !p.sample && st.on.length >= 2) trackEver('reg-saved');
+  var keep = window.scrollY; renderReg(); window.scrollTo(0, keep);
+});
+function metaSave(field, el){
+  var p = piece(CUR), o = curOrgan(p), r = ensureReg(p, o), st = r.steps[STEP];
+  st[field] = el.value.replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, +el.maxLength || 300);
+  if(field === 'piston' && st.piston.trim()) trackOnce('piston-set');
+  touched(p, o);
+  if(field === 'label') renderSteps();
+  renderSum();
+}
+function renderSteps(){ var keep = [document.activeElement && document.activeElement.id, $('sLabel').selectionStart]; renderReg(); if(keep[0] === 'sLabel'){ $('sLabel').focus(); try{ $('sLabel').setSelectionRange(keep[1], keep[1]); }catch(e){} } }
+function renderSum(){ var a = document.activeElement && document.activeElement.id, s = a && $(a) && $(a).selectionStart; renderReg(); if(a && $(a) && $(a).tagName === 'INPUT'){ $(a).focus(); try{ $(a).setSelectionRange(s, s); }catch(e){} } }
+[['sLabel', 'label'], ['sPiston', 'piston'], ['sNote', 'note']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ metaSave(x[1], this); }); });
+$('rSteps').addEventListener('click', function(e){
+  var b = e.target.closest('[data-step]'); if(!b) return;
+  var p = piece(CUR), o = curOrgan(p);
+  if(b.dataset.step === '+'){
+    var r = ensureReg(p, o); if(r.steps.length >= SB.MAX_STEPS){ say('That\'s the most for one piece.'); return; }
+    var last = r.steps[r.steps.length - 1];
+    r.steps.push({label: '', on: last.on.slice(), piston: '', note: ''}); STEP = r.steps.length - 1; trackOnce('step-add');
+    touched(p, o); renderReg(); $('sLabel').focus(); say('A copy of the last one. Change what changes.');
+    return;
+  }
+  STEP = +b.dataset.step; renderReg();
+});
+$('rOrgs').addEventListener('click', function(e){
+  var b = e.target.closest('[data-org]'); if(!b) return;
+  if(b.dataset.org === '+'){ openOrgan(''); return; }
+  S.cur = b.dataset.org; STEP = 0; save(); renderReg();
+});
+function doCarry(fromId){
+  var p = piece(CUR), o = curOrgan(p), from = organ(fromId); if(!from || !p.regs[from.id]) return;
+  var res = SB.carry(p.regs[from.id], from, o);
+  p.regs[o.id] = {steps: res.steps, t: Date.now()}; STEP = 0;
+  if(!o.sample && !from.sample) trackEver('carry-own'); else trackOnce('carry-sample');
+  touched(p, o); renderReg();
+  var n = res.steps.reduce(function(a, s){ return a + s.on.length; }, 0);
+  $('rSaved').textContent = 'Carried over ' + n + ' stops from ' + from.name;
+  if(res.misses.length){
+    $('rCarry').classList.remove('hide');
+    $('rCarry').innerHTML = '<h3>Started from ' + esc(from.name) + '. No match here for:</h3><p style="margin:0 0 6px">' + res.misses.map(esc).join(' · ') + '</p><p style="margin:0">Pick a substitute by ear: these have no stop of the same family and pitch on ' + esc(o.name) + '. <button type="button" class="btn small ghost" id="rMissOk">OK</button></p>';
+  } else say('Carried over. Every stop found a match: check it by ear.');
+}
+$('rCarry').addEventListener('click', function(e){
+  var b = e.target.closest('[data-carry]'); if(b){ doCarry(b.dataset.carry); return; }
+  if(e.target.id === 'rMissOk') $('rCarry').classList.add('hide');
+});
+$('rOthers').addEventListener('click', function(e){
+  var b = e.target.closest('[data-carry]'); if(!b) return;
+  if(confirm('Replace your registration on this organ with one carried from ' + organ(b.dataset.carry).name + '?')) doCarry(b.dataset.carry);
+});
+$('rClear').addEventListener('click', function(){
+  var p = piece(CUR), o = curOrgan(p), r = p.regs[o.id]; if(!r) return;
+  r.steps[STEP].on = []; touched(p, o); renderReg();
+});
+$('rDelStep').addEventListener('click', function(){
+  var p = piece(CUR), o = curOrgan(p), r = p.regs[o.id]; if(!r || r.steps.length < 2) return;
+  if(!confirm('Remove registration ' + (STEP + 1) + '?')) return;
+  r.steps.splice(STEP, 1); STEP = Math.max(0, STEP - 1); touched(p, o); renderReg();
+});
+function regText(p, o){
+  var r = p.regs[o.id]; if(!r) return '';
+  return p.title + (p.composer ? ' (' + p.composer + ')' : '') + '\n' + o.name + '\n' + r.steps.map(function(s, i){
+    return '\n' + (i + 1) + (s.label ? '. ' + s.label : '.') + (s.piston ? ' [' + s.piston + ']' : '') + '\n' + SB.regLines(o, s).map(function(l){ return l.div + ': ' + l.stops.join(', '); }).join('\n') + (s.note ? '\n' + s.note : '');
+  }).join('\n');
+}
+$('rCopy').addEventListener('click', function(){
+  var p = piece(CUR), o = curOrgan(p); if(!p.regs[o.id]){ say('Nothing drawn on this organ yet.'); return; }
+  copyText(regText(p, o), 'Copied. Paste it into a message or your notes.'); trackOnce('copy-text');
+});
+$('rPrint').addEventListener('click', function(){ var p = piece(CUR), o = curOrgan(p); printOrgan(o.id); });
+$('rEditP').addEventListener('click', function(){
+  var p = piece(CUR); $('pdName').value = p.title; $('pdComp').value = p.composer;
+  try{ $('pieceDlg').showModal(); }catch(e){ $('pieceDlg').setAttribute('open', ''); }
+});
+function closePiece(){
+  var p = piece(CUR); if(p){ p.title = $('pdName').value.replace(/\s+/g, ' ').trim().slice(0, 100) || p.title; p.composer = $('pdComp').value.replace(/\s+/g, ' ').trim().slice(0, 80); save(); }
+  try{ $('pieceDlg').close(); }catch(e){ $('pieceDlg').removeAttribute('open'); }
+  if(CUR) renderReg();
+}
+$('pdClose').addEventListener('click', closePiece);
+$('pdDel').addEventListener('click', function(){
+  var p = piece(CUR); if(!p || !confirm('Delete ' + p.title + ' and its registrations on every organ?')) return;
+  S.pieces = S.pieces.filter(function(x){ return x.id !== p.id; }); save();
+  try{ $('pieceDlg').close(); }catch(e){ $('pieceDlg').removeAttribute('open'); } goHome(false);
+});
+$('pdPrint').addEventListener('click', function(){ var id = CUR; closePiece(); printPiece(id); });
+
+/* ---------- printing ---------- */
+function stepHtml(o, s, i){
+  return '<div class="st"><p><b>' + (i + 1) + (s.label ? '. ' + esc(s.label) : '.') + '</b>' + (s.piston ? ' &nbsp;[' + esc(s.piston) + ']' : '') + '</p>' +
+    SB.regLines(o, s).map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') + (s.note ? '<p><i>' + esc(s.note) + '</i></p>' : '') + '</div>';
+}
+function doPrint(html){
+  $('printOut').innerHTML = html + '<p class="ft">Printed ' + esc(new Date().toLocaleDateString('en-US', {year:'numeric', month:'long', day:'numeric'})) + ' from Stop Book · samsbench.com/stop-book</p>';
+  setTimeout(function(){ try{ window.print(); }catch(e){} }, 60);
+}
+function printOrgan(id){
+  var o = organ(id); if(!o) return;
+  var ps = S.pieces.filter(function(p){ return p.regs[o.id]; }).sort(function(a, b){ return a.title.localeCompare(b.title, 'en'); });
+  if(!ps.length){ say('No piece has a registration on ' + o.name + ' yet.'); return; }
+  if(o.sample) trackOnce('print-sample'); else trackEver('print-own');
+  doPrint('<h1>' + esc(o.name) + '</h1><p>' + esc([o.place, o.builder].filter(Boolean).join(' · ')) + '</p>' +
+    (o.mem ? '<p><b>Memory:</b> ' + esc(o.mem) + '</p>' : '') + (o.notes ? '<p><b>Notes:</b> ' + esc(o.notes) + '</p>' : '') +
+    ps.map(function(p){ return '<div class="pc"><h2>' + esc(p.title) + (p.composer ? ' · ' + esc(p.composer) : '') + '</h2>' + p.regs[o.id].steps.map(function(s, i){ return stepHtml(o, s, i); }).join('') + '</div>'; }).join('') +
+    '<h2>Stop list</h2><div class="sl">' + o.divs.map(function(d){ return '<div><b>' + esc(d.name) + '</b><br>' + d.stops.map(function(s){ return esc(s.name); }).join('<br>') + '</div>'; }).join('') + '</div>');
+}
+function printPiece(id){
+  var p = piece(id); if(!p) return;
+  var os = S.organs.filter(function(o){ return p.regs[o.id]; });
+  if(!os.length){ say('This piece has no registration yet.'); return; }
+  trackOnce('print-piece');
+  doPrint('<h1>' + esc(p.title) + '</h1>' + (p.composer ? '<p>' + esc(p.composer) + '</p>' : '') +
+    os.map(function(o){ return '<div class="pc"><h2>' + esc(o.name) + '</h2>' + p.regs[o.id].steps.map(function(s, i){ return stepHtml(o, s, i); }).join('') + '</div>'; }).join(''));
+}
+window.addEventListener('afterprint', function(){ $('printOut').innerHTML = ''; });
+
+/* ---------- Pro ---------- */
+function renderPro(){
+  var pro = isPro();
+  $('proBuy').classList.toggle('hide', pro);
+  $('proState').innerHTML = pro ? '<p class="note">Pro is on in this browser. Thank you.' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + ' On another device, unlock it there with the same email or code.</p>' : '';
+  $('freeN').textContent = FREE_ORGANS;
+}
+function proGate(why){
+  track('pro-limit');
+  try{ if($('orgDlg').open) $('orgDlg').close(); }catch(e){}
+  if(CUR) goHome(false);
+  $('proMsg').innerHTML = '<p class="note">' + esc(why) + ' is part of Pro. Free keeps ' + FREE_ORGANS + ' organs; the examples don\'t count.</p>';
+  setTimeout(function(){ $('proSec').scrollIntoView({block:'start'}); }, 50);
+}
+function sha256hex(s){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
+  });
+}
+var unlocking = false;
+function unlock(){
+  var v = $('proKey').value.trim(), msg = $('proMsg');
+  if(unlocking) return;
+  if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your code.</span>'; return; }
+  if(v.indexOf('@') < 0){
+    if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
+    unlocking = true; msg.textContent = 'Checking…';
+    sha256hex(v.toUpperCase().replace(/[^A-Z0-9]/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return {hx:hx, ok:ok}; }); }).then(function(r){
+      unlocking = false;
+      if(r.ok){ PRO = {gift: r.hx.slice(0, 12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + r.hx.slice(0, 8)); msg.textContent = ''; renderPro(); say('Pro unlocked. Enjoy!'); }
+      else { track('code-miss'); msg.innerHTML = '<span class="err">That code didn\'t match. Check the letters, or use the email you paid with.</span>'; }
+    }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    return;
+  }
+  unlocking = true; msg.textContent = 'Checking…';
+  fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:v})})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      unlocking = false;
+      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      else throw new Error('bad reply');
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+}
+$('btnBuy').addEventListener('click', function(e){
+  if(GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
+    var go = this.href; e.preventDefault(); track('buy-click'); setTimeout(function(){ location.href = go; }, 1500); return;
+  }
+  trackNow('buy-click');
+});
+$('btnUnlock').addEventListener('click', unlock);
+$('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+window.addEventListener('storage', function(e){
+  if(e.key === PROKEY){ PRO = lsGet(PROKEY, {}) || {}; renderPro(); }
+  if(e.key === KEY){ var st = loadState(); if(st){ S = st; if(CUR && !piece(CUR)) goHome(false); else if(CUR) renderReg(); else renderHome(); } }
+});
+
+/* ---------- files and sharing ---------- */
+function download(name, text, type){
+  var blob = new Blob([text], {type:type}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$('btnBackup').addEventListener('click', function(){
+  var photos = {}; S.organs.forEach(function(o){ if(o.photo){ var ph = lsGet(PHOTO + o.id, null); if(typeof ph === 'string' && ph.indexOf('data:image/') === 0) photos[o.id] = ph; } });
+  track('backup'); download('stop-book-backup-' + today() + '.json', JSON.stringify({v: 1, organs: S.organs, pieces: S.pieces, lastEdit: S.lastEdit, photos: photos}), 'application/json');
+});
+$('fileIn').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var raw = null, st = null; try{ raw = JSON.parse(rd.result); st = SB.cleanState(raw); }catch(e){}
+    if(!st){ say('That file isn\'t a Stop Book backup.'); return; }
+    var mine = st.organs.filter(function(o){ return !o.sample; }).length;
+    if(!isPro() && mine > FREE_ORGANS){ proGate('A backup with more than ' + FREE_ORGANS + ' organs'); return; }
+    if(S.organs.length && !confirm('Replace the ' + S.organs.length + ' organs and ' + S.pieces.length + ' pieces here with the ' + st.organs.length + ' organs and ' + st.pieces.length + ' pieces in the backup?')) return;
+    var old = S.organs.map(function(o){ return o.id; });
+    S = st; if(!save()){ say('This browser is out of room for that backup.'); S = loadState() || S; return; }
+    old.forEach(function(id){ if(!organ(id)) try{ localStorage.removeItem(PHOTO + id); }catch(e){} });
+    var ph = raw && raw.photos && typeof raw.photos === 'object' ? raw.photos : {};
+    S.organs.forEach(function(o){ var x = ph[o.id]; o.photo = typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x) && x.length < 3e6 && lsSet(PHOTO + o.id, x); });
+    save(); track('restore'); renderHome(); say('Backup loaded.');
+  };
+  rd.readAsText(f); this.value = '';
+});
+function copyText(text, okMsg){
+  function fallback(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-200px'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); say(okMsg); }catch(e){ say('Copy failed.'); } document.body.removeChild(ta); }
+  try{ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(function(){ say(okMsg); }, fallback); } else fallback(); }catch(e){ fallback(); }
+}
+$('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); });
+
+/* ---------- start ---------- */
+if(!STORAGE_WORKS){ SAVE_OK = false; showSave(); }
+renderHome(); renderPro();
+/* pro-view only once someone is really here */
+try{ var seenPro = false, proIn = false;
+  var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } };
+  new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }).observe($('proSec'));
+  onHuman.push(function(){ setTimeout(proSeen, 0); });
+}catch(e){}
+if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('iosNote').classList.remove('hide');
+if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }
+(function(){
+  var q = new URLSearchParams(location.search);
+  var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if(VIA_EV) fireVia();
+  if(af) track('aff-' + af);
+  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for buying. Type the email you paid with and press Unlock Pro.</p>'; }, 400); }
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EVENTS.forEach(function(n){ track(n); });   // live check only
+  if(location.hash === '#piece') try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+})();
+/* ---------- paid pass-on links (11-30; the same block as the other tools) ---------- */
+(function(P, OWN, RE, HOME, PRICE){
+  var K = P + '.paid', MINE = P + '.pown', D60 = 60 * 864e5, tier = PRICE.replace('$', ''), m = null, now = null, table = null;
+  function get(k){ var s = null; try{ s = localStorage.getItem(k); return JSON.parse(s); }catch(e){ return s; } }
+  function set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function mine(x){ return [].concat(get(OWN), get(MINE)).indexOf(x) >= 0; }
+  function src(){ var r = now || get(K); return r && Date.now() - r.t < D60 && !mine(r.v) ? r.v : ''; }
+  function aff(){ var s = get(P + '.aff'); return s && (typeof s !== 'object' || (s.a && Date.now() - s.t < D60)); }
+  try{ m = RE.exec((new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)); }catch(e){}
+  if(m && m[2]){ if(!mine(m[1])) set(K, now = {v: m[1], t: Date.now()}); }
+  else if(m){
+    if(!mine(m[1])) set(MINE, [m[1]].concat(get(MINE) || []).slice(0, 20));
+    try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
+  }
+  if(src()) try{
+    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+  }catch(e){}
+  function swap(e){ try{
+    var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
+    if(!a || a.href !== HOME || !x || !table || aff() || !(r = table[x][tier]) || Number(String(r.price).replace('$', '')) !== Number(tier)) return;
+    if(typeof r.url !== 'string' || !/^https:\/\/whop\.com\/checkout\/ch_[A-Za-z0-9]+\/?$/.test(r.url)) return;
+    was = a.getAttribute('href'); a.href = r.url;
+    setTimeout(function(){ if(a.href === r.url) a.setAttribute('href', was); }, 0);
+  }catch(err){} }
+  ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
+})('sb', 'sb.vias', /^(sb[a-z0-9]{3}|sbb\d{4})(-s)?$/, CHECKOUT_HOME, PRICE);
+window.SBS = {events:ALL_EVENTS, funnel:FUNNEL_EV, state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue:QUEUE, shareLink:shareLink, src:SRC};   // for tests
+})();
+</script>
+</body>
+</html>
