@@ -806,6 +806,31 @@ function trackNow(name){
 var HUMAN = false, onHuman = [];
 ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
 function started(){ trackEver('tool-start'); }
+/* ---------- unified funnel events (12-06, marketing/FUNNEL_STANDARD.md; added on top, the events above are unchanged) ----------
+   u-start / u-result / u-export / u-wall / u-return / u-size-<tier>, each at most once per tab, each also sent as <event>.mail (this tab came
+   in on a letter's ?via= code, pass-on -s codes too) or <event>.web. Self-tests (?via=selftest*) send only <event>.selftest*, like track().
+   Here: u-size counts the visitor's own organs the way the free line does (ownOrgans(): the examples don't count); u-result = 2+ stops
+   drawn for a piece on an own organ (same test as reg-saved); u-export = print or copy of an own registration, or a backup with own organs. */
+var U_TIERS = ['1', '2', '3-5', '6-10', '11-20', '21-50', '51+'], U_DONE = {};
+var U_EV = ['u-start', 'u-result', 'u-export', 'u-wall', 'u-return'].concat(U_TIERS.map(function(t){ return 'u-size-' + t; }));
+var U_MAIL = (function(){ try{ return OWN_RE.test(sessionStorage.getItem('sb.src') || ''); }catch(e){ return false; } })();   // this tab, not the 60-day source
+function uTrack(name){
+  if(U_DONE[name]) return; U_DONE[name] = 1;
+  try{
+    if(SELFTEST){ track(name); return; }
+    track(name); track(name + '.' + (U_MAIL ? 'mail' : 'web'));
+  }catch(e){}
+}
+function uTier(n){ return n >= 51 ? 6 : n >= 21 ? 5 : n >= 11 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : n >= 1 ? 0 : -1; }
+function uSize(n){   // every tier from the last one sent in this browser up to this one, once each (so u-size-X counts browsers that ever reached X)
+  var t = uTier(n), had = lsGet('sb.u.size', -1); if(typeof had !== 'number') had = -1;
+  for(var i = had + 1; i <= t; i++) uTrack('u-size-' + U_TIERS[i]);
+  if(t > had) lsSet('sb.u.size', t);
+}
+function uDay(){ return new Date().toISOString().slice(0, 10); }
+function uSaved(){ if(!lsGet('sb.u.day', '')) lsSet('sb.u.day', JSON.stringify(uDay())); }   // the day their own data was first saved, for u-return
+function uMineAny(){ return ownOrgans().length > 0 || S.pieces.some(function(p){ return !p.sample; }); }
+function uSizeNow(){ var n = ownOrgans().length; if(n) uSize(n); return n; }
 
 /* ---------- state ---------- */
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
@@ -895,7 +920,7 @@ function addPiece(){
   if(!t){ $('pTitle').focus(); say('Type the name of the hymn or piece.'); return; }
   if(!S.organs.length){ say('Add an organ first.'); return; }
   var p = SB.cleanPiece({id: SB.rid('p'), title: t, composer: $('pComp').value, regs: {}}, {});
-  S.pieces.push(p); save(); started();
+  S.pieces.push(p); save(); started(); uTrack('u-start'); uSaved();   // 12-06: a piece they named
   if(ownOrgans().length) trackEver('piece-made');
   $('pTitle').value = ''; $('pComp').value = '';
   openPiece(p.id);
@@ -965,6 +990,7 @@ $('oPhoto').addEventListener('change', function(){
 });
 var STARTER_USED = '';   // the starter list text put in the box, to tell an untouched starter from a typed list (r1 code S1)
 function same(a, b){ return String(a).replace(/\s+/g, ' ').trim() === String(b).replace(/\s+/g, ' ').trim(); }
+['oName', 'oList'].forEach(function(id){ $(id).addEventListener('input', function(){ var o = EDIT ? organ(EDIT) : null; if(this.value.trim() && (!o || !o.sample)) uTrack('u-start'); }); });   // 12-06 unified funnel
 $('oSave').addEventListener('click', function(){
   var p = preview(), name = $('oName').value.replace(/\s+/g, ' ').trim();
   if(!name){ $('oMsg').innerHTML = '<span class="err">Give the organ a name, like the church.</span>'; $('oName').focus(); return; }
@@ -1001,6 +1027,7 @@ $('oSave').addEventListener('click', function(){
   else if(PHOTO_NEW){ if(lsSet(PHOTO + o.id, PHOTO_NEW)){ o.photo = true; trackOnce('photo-add'); save(); } else say('The photo is too big for this browser\'s storage; the organ is saved without it.'); }
   started();
   if(!o.sample && stopCount(o) >= 3) countOrgans();
+  if(!o.sample){ uTrack('u-start'); uSaved(); uSizeNow(); }   // 12-06 unified funnel
   closeOrgan(); renderHome();
   if(CUR){ S.cur = o.id; save(); renderReg(); }
   var msg = dropped ? 'Saved. ' + dropped + ' drawn stops were taken out of your registrations.' : 'Organ saved.';
@@ -1116,7 +1143,7 @@ $('rConsole').addEventListener('click', function(e){
   if(i >= 0) st.on.splice(i, 1); else st.on.push(id);
   b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
   touched(p, o);
-  if(own(o, p) && st.on.length >= 2){ trackEver('reg-saved'); if(!o.drawn){ o.drawn = true; save(); } countOrgans(); }
+  if(own(o, p) && st.on.length >= 2){ trackEver('reg-saved'); uTrack('u-result'); if(!o.drawn){ o.drawn = true; save(); } countOrgans(); }
   var keep = window.scrollY; renderReg(); window.scrollTo(0, keep);
 });
 function metaSave(field, el){
@@ -1221,7 +1248,7 @@ function regText(p, o){
 }
 $('rCopy').addEventListener('click', function(){
   var p = piece(CUR), o = curOrgan(p); if(!p.regs[o.id]){ say('Nothing drawn on this organ yet.'); return; }
-  copyText(regText(p, o), 'Copied. Paste it into a message or your notes.'); trackOnce('copy-text');
+  copyText(regText(p, o), 'Copied. Paste it into a message or your notes.'); trackOnce('copy-text'); if(own(o, p)) uTrack('u-export');
 });
 $('rPrint').addEventListener('click', function(){ var p = piece(CUR), o = curOrgan(p); printPiece(p.id, o.id); });
 $('rEditP').addEventListener('click', function(){
@@ -1256,7 +1283,7 @@ function printOrgan(id){
   var o = organ(id); if(!o) return;
   var ps = S.pieces.filter(function(p){ return p.regs[o.id]; }).sort(function(a, b){ return a.title.localeCompare(b.title, 'en', {numeric: true}); });
   if(!ps.length){ say('No piece has a registration on ' + o.name + ' yet.'); return; }
-  if(o.sample) trackOnce('print-sample'); else if(ps.some(function(p){ return !p.sample; })) trackEver('print-own');
+  if(o.sample) trackOnce('print-sample'); else if(ps.some(function(p){ return !p.sample; })){ trackEver('print-own'); uTrack('u-export'); }
   doPrint('<h1>' + esc(o.name) + '</h1><p>' + esc([o.place, o.builder].filter(Boolean).join(' · ')) + '</p>' +
     (o.mem ? '<p><b>Memory:</b> ' + esc(o.mem) + '</p>' : '') + (o.notes ? '<p><b>Notes:</b> ' + esc(o.notes) + '</p>' : '') +
     ps.map(function(p){ return '<div class="pc"><h2>' + esc(p.title) + (p.composer ? ' · ' + esc(p.composer) : '') + '</h2>' + p.regs[o.id].steps.map(function(s, i){ return stepHtml(o, s, i); }).join('') + '</div>'; }).join('') +
@@ -1267,7 +1294,7 @@ function printPiece(id, onlyOrgan){
   var os = S.organs.filter(function(o){ return p.regs[o.id] && (!onlyOrgan || o.id === onlyOrgan); });
   if(!os.length){ say(onlyOrgan ? 'Nothing drawn on this organ yet.' : 'This piece has no registration yet.'); return; }
   trackOnce('print-piece');
-  if(os.some(function(o){ return own(o, p); })) trackEver('print-own');
+  if(os.some(function(o){ return own(o, p); })){ trackEver('print-own'); uTrack('u-export'); }
   doPrint('<h1>' + esc(p.title) + '</h1>' + (p.composer ? '<p>' + esc(p.composer) + '</p>' : '') +
     os.map(function(o){ return '<div class="pc"><h2>' + esc(o.name) + (o.place ? ' · ' + esc(o.place) : '') + '</h2>' + (o.mem ? '<p><b>Memory:</b> ' + esc(o.mem) + '</p>' : '') + p.regs[o.id].steps.map(function(s, i){ return stepHtml(o, s, i); }).join('') + '</div>'; }).join(''));
 }
@@ -1281,7 +1308,7 @@ function renderPro(){
   $('freeN').textContent = FREE_ORGANS;
 }
 function proGate(why){
-  track('pro-limit');
+  track('pro-limit'); uTrack('u-wall');
   try{ if($('orgDlg').open) $('orgDlg').close(); }catch(e){}
   if(CUR) goHome(false);
   $('proMsg').innerHTML = '<p class="note">' + esc(why) + ' is part of Pro. Free keeps ' + FREE_ORGANS + ' organs; the examples don\'t count.</p>';
@@ -1338,7 +1365,7 @@ function download(name, text, type){
 }
 $('btnBackup').addEventListener('click', function(){
   var photos = {}; S.organs.forEach(function(o){ if(o.photo){ var ph = lsGet(PHOTO + o.id, null); if(typeof ph === 'string' && ph.indexOf('data:image/') === 0) photos[o.id] = ph; } });
-  track('backup'); download('stop-book-backup-' + today() + '.json', JSON.stringify({v: 1, organs: S.organs, pieces: S.pieces, lastEdit: S.lastEdit, photos: photos}), 'application/json');
+  track('backup'); if(ownOrgans().length) uTrack('u-export'); download('stop-book-backup-' + today() + '.json', JSON.stringify({v: 1, organs: S.organs, pieces: S.pieces, lastEdit: S.lastEdit, photos: photos}), 'application/json');
 });
 $('fileIn').addEventListener('change', function(){
   var f = this.files && this.files[0]; if(!f) return;
@@ -1355,7 +1382,7 @@ $('fileIn').addEventListener('change', function(){
     old.forEach(function(id){ if(!organ(id)) try{ localStorage.removeItem(PHOTO + id); }catch(e){} });
     var ph = raw && raw.photos && typeof raw.photos === 'object' ? raw.photos : {};
     S.organs.forEach(function(o){ var x = ph[o.id]; o.photo = typeof x === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x) && x.length < 3e6 && lsSet(PHOTO + o.id, x); });
-    save(); track('restore'); renderHome(); say('Backup loaded.');
+    save(); track('restore'); if(uMineAny()){ uTrack('u-start'); uSaved(); uSizeNow(); } renderHome(); say('Backup loaded.');
   };
   rd.readAsText(f); this.value = '';
 });
@@ -1369,6 +1396,8 @@ $('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link 
 if(!STORAGE_WORKS){ SAVE_OK = false; showSave(); }
 STARTED = true;
 renderHome(); renderPro();
+/* 12-06 unified funnel: a browser that already holds their own organs or pieces saved on an earlier day (or before these events existed) is a return */
+try{ if(uMineAny()){ uSizeNow(); var uD = lsGet('sb.u.day', ''); if(!uD){ uD = '0000-before-1206'; lsSet('sb.u.day', JSON.stringify(uD)); } if(uD < uDay()) uTrack('u-return'); } }catch(e){}
 /* pro-view only once someone is really here */
 try{ var seenPro = false, proIn = false;
   var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } };
@@ -1384,6 +1413,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   if(af) track('aff-' + af);
   if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for buying. Type the email you paid with and press Unlock Pro.</p>'; }, 400); }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EVENTS.forEach(function(n){ track(n); });   // live check only
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'u') U_EV.forEach(function(n){ uTrack(n); });   // 12-06 unified funnel, its own switch: tests/test_page.py wants fire=all to send exactly ALL_EVENTS
   if(location.hash === '#piece') try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
 })();
 /* ---------- paid pass-on links (11-30; the same block as the other tools) ---------- */
