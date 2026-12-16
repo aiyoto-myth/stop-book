@@ -245,7 +245,7 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
 </section>
 
 <section id="proSec">
-  <h2>Stop Book Pro · <span class="pp">$12</span> once</h2>
+  <h2>Stop Book Pro · first month free, then <span class="pp">$3</span> a month</h2>
   <p style="margin:0">Free keeps <b id="freeN">2</b> organs, with as many pieces as you like. Pro is for the organist who gets around:</p>
   <ul>
     <li>As many organs as you play: the home church, the funeral home, the chapel across town, the one you sub at twice a year.</li>
@@ -253,9 +253,9 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
   </ul>
   <div id="proState"></div>
   <div id="proBuy">
-    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_eTAerQ0zMsReXU6/" rel="noopener">Get Pro for <span class="pp">$12</span></a><span>Pay once. No subscription. Refund within 30 days if it isn't for you.</span></div>
+    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_gvYMZ6cwSurJtnh/" rel="noopener">Try Pro free for a month</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing.</span></div>
     <p style="margin:8px 0 12px;font-size:15px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
-    <label for="proKey"><b>Got a code from a guild, a teacher or a newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
+    <label for="proKey"><b>Got a code from a guild, a teacher or a newsletter? Type it here. Already signed up? Enter the email you used at checkout.</b></label>
     <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or code" style="flex:1 1 220px;width:auto"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
     <div id="proMsg" style="margin-top:6px" role="status"></div>
   </div>
@@ -716,8 +716,8 @@ var $ = function(id){ return document.getElementById(id); };
 var SITE = 'https://samsbench.com/stop-book/';
 var APP_KEY = 'stop-book';
 var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_eTAerQ0zMsReXU6/';
-var PRICE = '$12';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_gvYMZ6cwSurJtnh/';
+var PRICE = '$3';
 var FREE_ORGANS = 2;
 var KEY = 'sb.v1', PROKEY = 'sb.pro', PHOTO = 'sb.ph.';
 /* gift codes are checked by app-bizz-api (11-25 attack fix #6): build.py writes their fingerprints to gift_hashes.json, never into this page */
@@ -767,7 +767,7 @@ function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length 
 var FUNNEL_EV = {'tool-start':1, 'organ-made':1, 'piece-made':1, 'reg-saved':1, 'organ-2':1, 'carry-own':1, 'carry-all':1, 'print-own':1, 'resumed':1, 'organ-3':1,
                  'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
 var ALL_EVENTS = ['tool-start','sample-open','organ-made','piece-made','reg-saved','organ-2','organ-3','carry-own','carry-all','carry-sample','print-own','print-piece','print-sample','resumed',
-                  'list-starter','list-edit','photo-add','step-add','piston-set','copy-text','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','code-miss',
+                  'list-starter','list-edit','photo-add','step-add','piston-set','copy-text','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-notfound','pro-gift','pro-lapsed','code-miss',
                   'share-copy','backup','restore'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0;
 /* one hit every 700 ms, the first 1.5 s after count.js loads: GoatCounter drops hits above ~4/s per visitor (bizz-handbell 11-24).
@@ -842,6 +842,18 @@ function loadState(){ try{ var t = localStorage.getItem(KEY); return t ? SB.clea
 var S = loadState();
 if(!S){ try{ var raw0 = localStorage.getItem(KEY); if(raw0) localStorage.setItem(KEY + '.unread-' + Date.now(), raw0); }catch(e){} S = {v: 1, organs: [], pieces: [], lastEdit: 0, cur: ''}; }   // r1 code S9
 var PRO = lsGet(PROKEY, {}) || {};
+/* 12-17 (user 12-16): Pro is now monthly (first month free, then a monthly fee), so an email unlock is asked again once a week;
+   a cancelled or lapsed plan stops being Pro (pro-lapsed). A failed check (offline, server down) keeps Pro. Old one-time buyers
+   still come back valid from /api/verify. Gift codes are not re-checked. Same as Observing Log 12-15. */
+function recheckPro(){
+  if(!PRO || !PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  try{ fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok) return;
+      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = {}; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderPro(); }
+    }).catch(function(){}); }catch(e){}
+}
 function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
 var SAVE_OK = true, STARTED = false;
 function save(){ var ok = lsSet(KEY, S); if(ok !== SAVE_OK || !ok){ SAVE_OK = ok; showSave(); } return ok; }
@@ -1339,8 +1351,8 @@ function unlock(){
     .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(j){
       unlocking = false;
-      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
-      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase(), checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderPro(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No Pro found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
 }
@@ -1395,7 +1407,7 @@ $('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link 
 /* ---------- start ---------- */
 if(!STORAGE_WORKS){ SAVE_OK = false; showSave(); }
 STARTED = true;
-renderHome(); renderPro();
+renderHome(); renderPro(); recheckPro();
 /* 12-06 unified funnel: a browser that already holds their own organs or pieces saved on an earlier day (or before these events existed) is a return */
 try{ if(uMineAny()){ uSizeNow(); var uD = lsGet('sb.u.day', ''); if(!uD){ uD = '0000-before-1206'; lsSet('sb.u.day', JSON.stringify(uD)); } if(uD < uDay()) uTrack('u-return'); } }catch(e){}
 /* pro-view only once someone is really here */
@@ -1411,7 +1423,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(VIA_EV) fireVia();
   if(af) track('aff-' + af);
-  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for buying. Type the email you paid with and press Unlock Pro.</p>'; }, 400); }
+  if(q.get('bought') === '1'){ track('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); $('proMsg').innerHTML = '<p class="note">Thanks for signing up. Type the email you used at checkout and press Unlock Pro.</p>'; }, 400); }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all') ALL_EVENTS.forEach(function(n){ track(n); });   // live check only
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'u') U_EV.forEach(function(n){ uTrack(n); });   // 12-06 unified funnel, its own switch: tests/test_page.py wants fire=all to send exactly ALL_EVENTS
   if(location.hash === '#piece') try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
