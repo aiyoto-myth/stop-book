@@ -34,27 +34,43 @@ body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body)
 a{color:var(--accent)}
 button,input,select,textarea{font:inherit;color:inherit}
 .hide{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:var(--ink);color:var(--paper);padding:12px 18px;font-weight:700;text-decoration:none;border-radius:0 0 8px 0}
+.skip-link:focus{left:0;outline:3px solid var(--brass);outline-offset:2px}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .band{background:var(--walnut);color:#f6ead2}
 .band a{color:#f6ead2}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
-.brand{display:flex;align-items:center;gap:10px;font:700 26px/1 var(--disp);text-decoration:none}
+.band :focus-visible,.rbar :focus-visible,#proSec :focus-visible{outline-color:#f1dfb6}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+header.top a:not(.brand){display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:700}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;font:700 26px/1 var(--disp);text-decoration:none}
 h1{font:700 clamp(36px,6.4vw,66px)/1 var(--disp);letter-spacing:-.01em;margin:22px 0 14px;max-width:17ch}
 h2{font:700 30px/1.1 var(--disp);margin:0 0 10px}
 h3{font:700 17px/1.25 var(--body);margin:0}
 .lede{font-size:19px;max-width:60ch;margin:0 0 22px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-weight:700;cursor:pointer;text-decoration:none;line-height:1.2;transition:filter .14s ease,transform .1s ease}
+.btn:hover:not(:disabled){filter:brightness(.94)}
+.btn:active:not(:disabled){transform:translateY(1px)}
 .btn.ghost{background:transparent;color:var(--ink)}
-.btn.small{min-height:38px;padding:6px 12px;font-size:15px}
-.btn.brass{background:var(--brass);border-color:var(--brass);color:#1d1915}
-.band .btn.ghost{color:#f6ead2;border-color:#f6ead2}
-:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.btn.ghost:hover:not(:disabled){background:rgba(29,25,21,.06);filter:none}
+@media (prefers-color-scheme: dark){ .btn.ghost:hover:not(:disabled){background:rgba(243,236,224,.08)} }
+.btn.small{min-height:44px;padding:8px 14px;font-size:15px}
+.btn.brass{background:#d4a24c;border-color:#d4a24c;color:#1d1915}
+.btn:disabled{cursor:not-allowed;background:var(--line);border-color:var(--line);color:var(--ink)}
+.band .btn.ghost,.rbar .btn.ghost{color:#f6ead2;border-color:#f6ead2}
+.band .btn.ghost:hover:not(:disabled),.rbar .btn.ghost:hover:not(:disabled){background:rgba(246,234,210,.12)}
+.file-btn{position:relative;cursor:pointer}
+.file-btn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 section{margin:0 0 34px}
 .panel{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
 .err{color:var(--accent);font-weight:600}
 .note{background:var(--brass2);color:var(--ink);border-radius:8px;padding:8px 12px;font-weight:600}
 input[type=text],input[type=email],textarea,select{border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--card);min-height:44px;width:100%}
+input[type=file]:not(.sr-only){min-height:44px;padding:8px 0;max-width:100%}
+input::placeholder,textarea::placeholder{color:#5c5348;opacity:1}
+@media (prefers-color-scheme: dark){ input::placeholder,textarea::placeholder{color:#b5a898;opacity:1} }
 textarea{min-height:90px;line-height:1.45}
 label.f{display:block;font-weight:700;margin:12px 0 4px}
 .hint{font-size:15px;margin:4px 0 0}
@@ -64,7 +80,7 @@ label.f{display:block;font-weight:700;margin:12px 0 4px}
 .jambart{background:linear-gradient(180deg,#3b281b,#24170f);border:3px solid var(--brass);border-radius:18px;padding:18px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 6px;box-shadow:inset 0 0 0 6px #1a110b}
 .jambart .knob{cursor:default}
 .jambart .knob .nm{color:#f6ead2!important;font-size:12.5px}
-.jambart .cap{grid-column:1/-1;text-align:center;font:700 18px/1 var(--disp);color:var(--brass);letter-spacing:.12em;text-transform:uppercase}
+.jambart .cap{grid-column:1/-1;text-align:center;font:700 18px/1 var(--disp);color:#e2bc71;letter-spacing:.12em;text-transform:uppercase}
 .hero .lede{color:#f6ead2}
 .jamb{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 22px}
 .ways{display:flex;flex-wrap:wrap;gap:12px}
@@ -80,14 +96,14 @@ label.f{display:block;font-weight:700;margin:12px 0 4px}
 @media (prefers-color-scheme: dark){ .knob.on .face{color:#16120e} }
 .knob.on .nm{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .knob.cpl .face{border-radius:8px;width:62px;height:40px}
-.knob.prep{opacity:.55}
+.knob.prep .face{border-style:dashed}
 .knob.prep .nm{font-style:italic}
 .knob.on.cpl .face{transform:translateY(-3px)}
 .f-reed{--fam:var(--reed)} .f-flute{--fam:var(--flute)} .f-string{--fam:var(--string)} .f-mixture,.f-mutation,.f-cornet{--fam:var(--mix)} .f-principal{--fam:var(--prin)} .f-other,.f-tremulant,.f-coupler,.f-percussion{--fam:var(--other)}
 .divs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .div{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 12px 14px}
-.div h3{font:700 22px/1.1 var(--disp);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.div h3 small{font:600 13px/1 var(--body)}
+.div h2,.div h3{font:700 22px/1.1 var(--disp);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.div h2 small,.div h3 small{font:600 13px/1 var(--body)}
 .knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px 6px}
 @media (prefers-reduced-motion: reduce){ .knob .face{transition:none} }
 
@@ -100,8 +116,8 @@ label.f{display:block;font-weight:700;margin:12px 0 4px}
 .tag{display:inline-block;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .plist{display:grid;gap:8px}
 .prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 12px}
-.prow button.t{all:unset;cursor:pointer;font-weight:700;overflow-wrap:anywhere}
-.prow button.t:focus-visible{outline:3px solid var(--brass)}
+.prow button.t{all:unset;cursor:pointer;font-weight:700;overflow-wrap:anywhere;display:inline-flex;align-items:center;min-height:44px}
+.prow button.t:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chip{font-size:13px;border-radius:999px;padding:2px 9px;background:var(--brass2);font-weight:600}
 .chip.none{background:transparent;border:1.5px dashed var(--line);font-weight:500}
@@ -120,37 +136,43 @@ label.f{display:block;font-weight:700;margin:12px 0 4px}
 #reg{min-height:100vh;min-height:100dvh}
 .rbar{position:sticky;top:0;z-index:5;background:var(--walnut);color:#f6ead2;padding:10px 16px}
 .rbar .row{flex-wrap:nowrap}
-.rbar .ttl{flex:1;min-width:0;font:700 24px/1.1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.otabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
-.otab{flex:0 0 auto;border:1.5px solid #8a6c4f;background:transparent;color:#f6ead2;border-radius:999px;padding:6px 12px;font-weight:600;cursor:pointer;min-height:38px}
-.otab.cur{background:var(--brass);border-color:var(--brass);color:#1d1915}
+.rbar .ttl{flex:1;min-width:0;margin:0;max-width:none;font:700 24px/1.1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.otabs-bar{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.otabs{display:flex;gap:6px;flex:0 0 auto}
+.otab{position:relative;flex:0 0 auto;border:1.5px solid #a88765;background:transparent;color:#f6ead2;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:44px}
+.otab.cur{background:#d4a24c;border-color:#d4a24c;color:#1d1915}
 .otab i{font-style:normal;margin-left:6px}
 .rbody{max-width:1200px;margin:0 auto;padding:14px 16px 120px}
 .steps{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
-.step{flex:0 0 auto;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;min-height:42px}
+.step{flex:0 0 auto;border:2px solid var(--ink);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
 .step.cur{background:var(--ink);color:var(--paper)}
 .step.add{border-style:dashed}
 .meta3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,2fr);gap:10px;margin:0 0 14px}
 .meta3 label{font-size:14px;font-weight:700}
 .carry{background:var(--brass2);border:2px solid var(--brass);border-radius:var(--r);padding:14px;margin:0 0 14px}
-.carry h3{font:700 22px/1.15 var(--disp);margin:0 0 6px}
+.carry h2,.carry h3{font:700 22px/1.15 var(--disp);margin:0 0 6px}
 .sum{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:14px 0 0}
+.sum h2,.others h2{font:700 18px/1.25 var(--body);margin:0 0 6px}
 .sum p{margin:2px 0}
 .others{margin:14px 0 0}
 .others details{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:10px 14px;margin:0 0 8px}
-.others summary{cursor:pointer;font-weight:700;min-height:30px}
+.others summary{cursor:pointer;font-weight:700;min-height:44px;padding:8px 0}
 .rfoot{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1.5px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
 .rfoot .row{max-width:1200px;margin:0 auto}
 .saved{font-size:14px;font-weight:600}
 
 /* Pro */
-#proSec{background:var(--walnut);color:#f6ead2;border-radius:var(--r);padding:22px}
+#proSec{background:var(--walnut);color:#f6ead2;border-radius:var(--r);border-top:4px solid var(--brass);padding:24px 22px}
 #proSec h2{color:#f6ead2}
-#proSec a{color:var(--brass)}
-#proSec ul{margin:8px 0 14px;padding-left:20px}
-#proSec .btn{background:var(--brass);color:#1d1915;border-color:var(--brass)}
+#proSec a{color:#e2bc71}
+#proSec ul{margin:8px 0 16px;padding-left:20px}
+#proSec li{margin:4px 0}
+#proSec .btn{background:#d4a24c;color:#1d1915;border-color:#d4a24c}
+#proSec #btnBuy{min-height:50px;padding:11px 22px;font-size:17px}
 #proSec .btn.ghost{background:transparent;color:#f6ead2;border-color:#f6ead2}
+#proSec .btn.ghost:hover:not(:disabled){background:rgba(246,234,210,.12)}
 #proSec input{background:#fffdf8;color:#1d1915}
+#proSec input::placeholder{color:#52493f;opacity:1}
 #proSec .err{color:#ffb4a3}
 #proSec .note{color:#1d1915;background:#f1dfb6}
 footer{border-top:1.5px solid var(--line);padding:18px 0 40px;font-size:15px}
@@ -171,8 +193,8 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
   .hero{grid-template-columns:minmax(0,1fr)}
   .jambart{display:none}
   .rfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-  .rfoot .row{gap:6px;flex-wrap:nowrap}
-  .rfoot .btn{padding:6px 9px;font-size:14px;min-height:40px}
+  .rfoot .row{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .rfoot .btn{padding:6px 10px;font-size:14px;min-height:44px}
   #rSaved,.rfoot .row > span[style]{display:none}
   .knob .face{width:52px;height:52px;font-size:14px}
   .rbar .ttl{font-size:20px}
@@ -196,12 +218,18 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
 </head>
 <body>
 <div id="home">
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="band">
 <div class="wrap">
 <header class="top">
   <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fbf6e9" stroke="#b8893a" stroke-width="3"/><text x="15" y="20" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#a51d1d">8'</text></svg>Stop Book</a>
-  <a href="#proSec" id="topPro" style="font-weight:700">Pro</a>
+  <a href="#proSec" id="topPro">Pro</a>
 </header>
+</div>
+</div>
+<main id="main" tabindex="-1">
+<div class="band">
+<div class="wrap">
 <div class="hero" id="hero">
   <div>
   <h1>Which stops, on which organ, for which piece.</h1>
@@ -265,9 +293,12 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
   <p style="margin:0 0 8px"><b>Know an organist who keeps their registrations in pencil, on music that travels between churches?</b> Send them the page. It works the same for them, and their notes stay on their own device.</p>
   <button type="button" class="btn small ghost" id="btnShare">Copy a link to send them</button>
 </section>
+</div>
+</main>
+<div class="wrap">
 <footer>
   <div class="row" style="justify-content:space-between">
-    <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
+    <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost file-btn" for="fileIn">Load a backup<input type="file" id="fileIn" accept=".json,application/json" class="sr-only"></label></div>
     <span>Organs, pieces and photos are kept in this browser. Nothing is uploaded.</span>
   </div>
   <p style="margin:14px 0 0">Stop Book's stop matching is a starting point: two 8' Principals never sound the same, so listen in the room before Sunday. All tools at <a href="https://samsbench.com/">samsbench.com</a>.</p>
@@ -278,18 +309,22 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
 </div>
 </div>
 
-<div id="reg" class="hide">
-  <div class="rbar">
+<div id="reg" class="hide" hidden>
+  <header class="rbar">
+    <a class="skip-link" href="#regMain">Skip to stop console</a>
     <div class="row">
-      <button type="button" class="btn small ghost" id="rHome" style="color:#f6ead2;border-color:#f6ead2">← All</button>
-      <span class="ttl" id="rTitle"></span>
-      <button type="button" class="btn small ghost" id="rEditP" style="color:#f6ead2;border-color:#f6ead2">Piece</button>
+      <button type="button" class="btn small ghost" id="rHome">← All</button>
+      <h1 class="ttl" id="rTitle"></h1>
+      <button type="button" class="btn small ghost" id="rEditP">Piece</button>
     </div>
-    <div class="otabs" id="rOrgs" role="tablist" aria-label="Organ"></div>
-  </div>
-  <div class="rbody">
+    <div class="otabs-bar">
+      <div class="otabs" id="rOrgs" role="tablist" aria-label="Organ"></div>
+      <button type="button" class="otab" id="rAddOrg">+ organ</button>
+    </div>
+  </header>
+  <main class="rbody" id="regMain" tabindex="-1">
     <div class="note hide" id="rSampleBar" style="margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><span>This is an example registration so you can see how Stop Book works.</span><button type="button" class="btn small" id="rClearSample">Clear example &amp; add my organ</button></div>
-    <div class="carry hide" id="rCarry"></div>
+    <div class="carry hide" id="rCarry" aria-live="polite"></div>
     <div class="steps" id="rSteps"></div>
     <div class="meta3">
       <div><label for="sLabel">This registration is for</label><input type="text" id="sLabel" maxlength="40" placeholder="Start, verse 3, m. 17…"></div>
@@ -297,10 +332,10 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
       <div><label for="sNote">Note</label><input type="text" id="sNote" maxlength="300" placeholder="Swell box half open, add Trumpet at the last line"></div>
     </div>
     <div class="divs" id="rConsole"></div>
-    <div class="sum" id="rSum"></div>
+    <div class="sum" id="rSum" aria-live="polite"></div>
     <div class="others" id="rOthers"></div>
-  </div>
-  <div class="rfoot"><div class="row">
+  </main>
+  <div class="rfoot" role="region" aria-label="Registration actions"><div class="row">
     <span class="saved" id="rSaved" aria-live="polite"></span>
     <span style="flex:1"></span>
     <button type="button" class="btn small ghost" id="rClear">Clear</button>
@@ -330,7 +365,7 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
     </div>
     <div>
       <h3 style="margin:12px 0 6px">What Stop Book reads</h3>
-      <div class="pv" id="oPrev" aria-live="polite"><p class="hint">Your divisions and stops show up here as you type.</p></div>
+      <div class="pv" id="oPrev" tabindex="0" role="region" aria-label="Parsed stop list preview" aria-live="polite"><p class="hint">Your divisions and stops show up here as you type.</p></div>
     </div>
   </div>
   <div id="oMsg" style="margin-top:10px" role="status"></div>
@@ -1110,12 +1145,14 @@ function openPiece(id){
   var p = piece(id); if(!p) return;
   if(!S.organs.length){ say('Add an organ first.'); return; }
   CUR = id; STEP = 0; started();
-  $('home').classList.add('hide'); $('reg').classList.remove('hide');
+  $('home').classList.add('hide'); $('home').hidden = true;
+  $('reg').classList.remove('hide'); $('reg').hidden = false;
   renderReg(); window.scrollTo(0, 0);
   try{ history.pushState({reg: 1}, '', '#piece'); }catch(e){}
 }
 function goHome(fromPop){
-  CUR = null; $('reg').classList.add('hide'); $('home').classList.remove('hide'); renderHome();
+  CUR = null; $('reg').classList.add('hide'); $('reg').hidden = true;
+  $('home').classList.remove('hide'); $('home').hidden = false; renderHome();
   if(!fromPop) try{ if(location.hash === '#piece') history.back(); }catch(e){}
 }
 window.addEventListener('popstate', function(){ ['orgDlg', 'pieceDlg'].forEach(function(id){ try{ if($(id).open) $(id).close(); }catch(e){} }); if(CUR) goHome(true); });
@@ -1130,21 +1167,21 @@ function renderReg(){
   $('rTitle').textContent = p.title + (p.composer ? ' · ' + p.composer : '');
   $('rSampleBar').classList.toggle('hide', !p.sample);
   $('rOrgs').innerHTML = S.organs.map(function(x){
-    return '<button type="button" role="tab" class="otab' + (x.id === o.id ? ' cur' : '') + '" aria-selected="' + (x.id === o.id) + '" data-org="' + x.id + '">' + esc(x.name) + (p.regs[x.id] ? '<i aria-label="has a registration">●</i>' : '') + '</button>';
-  }).join('') + '<button type="button" class="otab" data-org="+">+ organ</button>';
+    return '<button type="button" role="tab" class="otab' + (x.id === o.id ? ' cur' : '') + '" aria-selected="' + (x.id === o.id) + '" data-org="' + x.id + '">' + esc(x.name) + (p.regs[x.id] ? '<i aria-hidden="true">●</i><span class="sr-only"> (has a registration)</span>' : '') + '</button>';
+  }).join('');
   $('rSteps').innerHTML = steps.map(function(s, i){ return '<button type="button" class="step' + (i === STEP ? ' cur' : '') + '" data-step="' + i + '">' + (i + 1) + (s.label ? ' · ' + esc(s.label) : '') + '</button>'; }).join('') +
     '<button type="button" class="step add" data-step="+">+ Registration change</button>';
   [['sLabel', st.label], ['sPiston', st.piston], ['sNote', st.note]].forEach(function(x){ if($(x[0]).value !== x[1]) $(x[0]).value = x[1]; });   // don't disturb typing (IME)
   var on = {}; st.on.forEach(function(id){ on[id] = 1; });
   $('rConsole').innerHTML = o.divs.map(function(d){
     var n = d.stops.filter(function(s){ return on[s.id]; }).length;
-    return '<div class="div"><h3>' + esc(d.name) + '<small>' + (n ? n + ' drawn' : '') + '</small></h3><div class="knobs">' + d.stops.map(function(s){
+    return '<div class="div"><h2>' + esc(d.name) + '<small>' + (n ? n + ' drawn' : '') + '</small></h2><div class="knobs">' + d.stops.map(function(s){
       var f = SB.family(s.name), pt = SB.pitch(s.name), face = pt.feet != null ? fmtFeet(pt.feet) : pt.ranks ? roman(pt.ranks) : f === 'tremulant' ? 'Trem' : f === 'coupler' ? '⇄' : '•';
       return '<button type="button" class="knob f-' + f + (f === 'coupler' ? ' cpl' : '') + (/\(prepared\)/i.test(s.name) ? ' prep' : '') + (on[s.id] ? ' on' : '') + '" aria-pressed="' + !!on[s.id] + '" data-stop="' + s.id + '"><span class="face" aria-hidden="true">' + esc(face) + '</span><span class="nm">' + esc(s.name) + '</span></button>';
     }).join('') + '</div></div>';
   }).join('');
   var lines = SB.regLines(o, st);
-  $('rSum').innerHTML = '<h3 style="margin:0 0 4px">' + esc(o.name) + (st.label ? ' · ' + esc(st.label) : '') + '</h3>' + (lines.length ? lines.map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') : '<p>Nothing drawn yet. Tap the stops you use.</p>') +
+  $('rSum').innerHTML = '<h2>' + esc(o.name) + (st.label ? ' · ' + esc(st.label) : '') + '</h2>' + (lines.length ? lines.map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') : '<p>Nothing drawn yet. Tap the stops you use.</p>') +
     (st.piston ? '<p><b>Piston:</b> ' + esc(st.piston) + '</p>' : '') + (st.note ? '<p><b>Note:</b> ' + esc(st.note) + '</p>' : '');
   /* the other organs this piece has a registration on: to look at, or to start from */
   var others = S.organs.filter(function(x){ return x.id !== o.id && p.regs[x.id]; });
@@ -1153,10 +1190,10 @@ function renderReg(){
   $('rCarry').classList.toggle('hide', !(cm || (empty && others.length)));
   if(cm) $('rCarry').innerHTML = cm;
   else if(empty && others.length){
-    $('rCarry').innerHTML = '<h3>No registration for this piece on ' + esc(o.name) + ' yet.</h3><p style="margin:0 0 10px">Start from the one you made on another organ: Stop Book draws the nearest stops here (same family, same pitch) and lists what it couldn\'t match. Then check it by ear.</p><div class="row">' +
+    $('rCarry').innerHTML = '<h2>No registration for this piece on ' + esc(o.name) + ' yet.</h2><p style="margin:0 0 10px">Start from the one you made on another organ: Stop Book draws the nearest stops here (same family, same pitch) and lists what it couldn\'t match. Then check it by ear.</p><div class="row">' +
       others.map(function(x){ return '<button type="button" class="btn small" data-carry="' + x.id + '">Start from ' + esc(x.name) + '</button>'; }).join('') + '</div><div id="rMiss"></div>';
   }
-  $('rOthers').innerHTML = others.length ? '<h3 style="margin:0 0 8px">On your other organs</h3>' + others.map(function(x){
+  $('rOthers').innerHTML = others.length ? '<h2 style="margin:0 0 8px">On your other organs</h2>' + others.map(function(x){
     var rr = p.regs[x.id];
     return '<details><summary>' + esc(x.name) + ' · ' + rr.steps.length + (rr.steps.length === 1 ? ' registration' : ' registrations') + '</summary>' + rr.steps.map(function(s, i){
       var ls = SB.regLines(x, s);
@@ -1204,7 +1241,7 @@ function updateRegSteps(steps){
 }
 function updateRegSummary(o, st){
   var lines = SB.regLines(o, st);
-  $('rSum').innerHTML = '<h3 style="margin:0 0 4px">' + esc(o.name) + (st.label ? ' · ' + esc(st.label) : '') + '</h3>' + (lines.length ? lines.map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') : '<p>Nothing drawn yet. Tap the stops you use.</p>') +
+  $('rSum').innerHTML = '<h2>' + esc(o.name) + (st.label ? ' · ' + esc(st.label) : '') + '</h2>' + (lines.length ? lines.map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') : '<p>Nothing drawn yet. Tap the stops you use.</p>') +
     (st.piston ? '<p><b>Piston:</b> ' + esc(st.piston) + '</p>' : '') + (st.note ? '<p><b>Note:</b> ' + esc(st.note) + '</p>' : '');
 }
 function metaSave(field, el){
@@ -1216,7 +1253,7 @@ function metaSave(field, el){
   updateRegSummary(o, st);
   if(!hadReg){
     var tab = $('rOrgs').querySelector('[data-org="' + o.id + '"]');
-    if(tab && !tab.querySelector('i')) tab.insertAdjacentHTML('beforeend', '<i aria-label="has a registration">●</i>');
+    if(tab && !tab.querySelector('i')) tab.insertAdjacentHTML('beforeend', '<i aria-hidden="true">●</i><span class="sr-only"> (has a registration)</span>');
   }
 }
 [['sLabel', 'label'], ['sPiston', 'piston'], ['sNote', 'note']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ metaSave(x[1], this); }); });
@@ -1234,9 +1271,18 @@ $('rSteps').addEventListener('click', function(e){
 });
 $('rOrgs').addEventListener('click', function(e){
   var b = e.target.closest('[data-org]'); if(!b) return;
-  if(b.dataset.org === '+'){ openOrgan(''); return; }
   S.cur = b.dataset.org; STEP = 0; CARRY_MSG = null; save(); renderReg();
 });
+$('rOrgs').addEventListener('keydown', function(e){
+  if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  var tabs = Array.prototype.slice.call($('rOrgs').querySelectorAll('[role="tab"]'));
+  var idx = tabs.indexOf(document.activeElement); if(idx < 0 || tabs.length < 2) return;
+  e.preventDefault();
+  var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+  S.cur = next.dataset.org; STEP = 0; CARRY_MSG = null; save(); renderReg();
+  var focused = $('rOrgs').querySelector('[data-org="' + S.cur + '"]'); if(focused) focused.focus();
+});
+$('rAddOrg').addEventListener('click', function(){ openOrgan(''); });
 function carryInto(p, o, from){
   var res = SB.carry(p.regs[from.id], from, o), old = p.regs[o.id], day = new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'});
   /* what couldn't be matched goes into each registration's note, so it prints and stays until the organist edits it (r1 organist #12) */
@@ -1279,7 +1325,7 @@ function doCarry(fromId){
   STEP = 0;
   touched(p, o);
   var n = res.steps.reduce(function(a, s){ return a + s.on.length; }, 0);
-  CARRY_MSG = {key: p.id + '|' + o.id, html: '<h3>Started from ' + esc(from.name) + ': ' + n + ' stops drawn here.</h3>' +
+  CARRY_MSG = {key: p.id + '|' + o.id, html: '<h2>Started from ' + esc(from.name) + ': ' + n + ' stops drawn here.</h2>' +
     (res.subs.length ? '<p style="margin:0 0 6px"><b>Stand-ins to check</b> (another kind of stop, or the same stop on another manual here): ' + res.subs.map(esc).join(' · ') + '</p>' : '') +
     (res.misses.length ? '<p style="margin:0 0 6px"><b>Nothing close on ' + esc(o.name) + ' for:</b> ' + res.misses.map(esc).join(' · ') + '. Pick something by ear.</p>' : '') +
     (res.subs.length || res.misses.length ? '<p style="margin:0 0 8px">These are also written into each registration\'s note, so they print.</p>' : '<p style="margin:0 0 8px">Every stop found one of the same family and pitch. Two of them never sound alike: check it by ear.</p>') +
