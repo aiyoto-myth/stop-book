@@ -840,8 +840,13 @@ function trackNow(name){
   }catch(e){}
 }
 /* someone is really here (a mail scanner that renders the page never presses, scrolls or touches anything) */
-var HUMAN = false, onHuman = [];
-['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function(t){ window.addEventListener(t, function(){ if(HUMAN) return; HUMAN = true; onHuman.splice(0).forEach(function(f){ f(); }); }, {capture: true, passive: true}); });
+var HUMAN = false, onHuman = [], HUMAN_EVS = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+function onFirstHuman(){
+  if(HUMAN) return; HUMAN = true;
+  HUMAN_EVS.forEach(function(t){ window.removeEventListener(t, onFirstHuman, true); });
+  onHuman.splice(0).forEach(function(f){ f(); });
+}
+HUMAN_EVS.forEach(function(t){ window.addEventListener(t, onFirstHuman, {capture: true, passive: true}); });
 function started(){ trackEver('tool-start'); }
 /* ---------- unified funnel events (12-06, marketing/FUNNEL_STANDARD.md; added on top, the events above are unchanged) ----------
    u-start / u-result / u-export / u-wall / u-return / u-size-<tier>, each at most once per tab, each also sent as <event>.mail (this tab came
@@ -864,7 +869,7 @@ function uSize(n){   // every tier from the last one sent in this browser up to 
   for(var i = had + 1; i <= t; i++) uTrack('u-size-' + U_TIERS[i]);
   if(t > had) lsSet('sb.u.size', t);
 }
-function uDay(){ return new Date().toISOString().slice(0, 10); }
+function uDay(){ return today(); }
 function uSaved(){ if(!lsGet('sb.u.day', '')) lsSet('sb.u.day', JSON.stringify(uDay())); }   // the day their own data was first saved, for u-return
 function uMineAny(){ return ownOrgans().length > 0 || S.pieces.some(function(p){ return !p.sample; }); }
 function uSizeNow(){ var n = ownOrgans().length; if(n) uSize(n); return n; }
@@ -872,6 +877,7 @@ function uSizeNow(){ var n = ownOrgans().length; if(n) uSize(n); return n; }
 /* ---------- state ---------- */
 function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
 function lsSet(k, v){ try{ localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; }catch(e){ return false; } }
+function getPhoto(id){ try{ var raw = localStorage.getItem(PHOTO + id); if(!raw) return null; if(raw.indexOf('data:image/') === 0) return raw; var p = JSON.parse(raw); return typeof p === 'string' && p.indexOf('data:image/') === 0 ? p : null; }catch(e){ return null; } }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 var STORAGE_WORKS = (function(){ try{ localStorage.setItem('sb.t', '1'); localStorage.removeItem('sb.t'); return true; }catch(e){ return false; } })();
@@ -1022,23 +1028,25 @@ $('btnCsv').addEventListener('click', function(){
 });
 
 /* ---------- organ editor ---------- */
-var EDIT = null, PHOTO_NEW = null;   // EDIT: organ id being edited, '' for new
+var EDIT = null, PHOTO_NEW = null, PHOTO_SEQ = 0;   // EDIT: organ id being edited, '' for new
 function openOrgan(id){
   if(id === '' && !isPro() && ownOrgans().length >= FREE_ORGANS){ proGate('A ' + (FREE_ORGANS + 1) + 'rd organ'); return; }
   started();
-  var o = id ? organ(id) : null; EDIT = o ? o.id : ''; PHOTO_NEW = null; STARTER_USED = '';
+  var o = id ? organ(id) : null; EDIT = o ? o.id : ''; PHOTO_NEW = null; PHOTO_SEQ++; STARTER_USED = '';
   $('oTitle').textContent = o ? 'Stops and notes' : 'Add an organ';
   $('oName').value = o ? o.name : ''; $('oPlace').value = o ? o.place : ''; $('oBuilder').value = o ? o.builder : '';
   $('oList').value = o ? SB.stopListText(o) : ''; $('oMem').value = o ? o.mem : ''; $('oNotes').value = o ? o.notes : '';
   $('oStarter').value = ''; $('oMsg').textContent = ''; $('oPhoto').value = '';
   $('oDel').classList.toggle('hide', !o); $('oPrintBtn').classList.toggle('hide', !o || !regCount(o));
-  var ph = o && o.photo ? lsGet(PHOTO + o.id, null) : null;
+  var ph = o && o.photo ? getPhoto(o.id) : null;
   $('oPhotoShow').innerHTML = ph ? '<img alt="Stop jambs" src="' + esc(ph) + '"><button type="button" class="btn small ghost" id="oPhotoDel" style="margin-top:6px">Remove photo</button>' : '';
   preview();
   try{ $('orgDlg').showModal(); }catch(e){ $('orgDlg').setAttribute('open', ''); }
   setTimeout(function(){ (o ? $('oList') : $('oName')).focus(); }, 30);
 }
-function closeOrgan(){ try{ $('orgDlg').close(); }catch(e){ $('orgDlg').removeAttribute('open'); } }
+function clearOrganDlg(){ PHOTO_NEW = null; PHOTO_SEQ++; $('oPhotoShow').innerHTML = ''; $('oPhoto').value = ''; EDIT = null; }
+function closeOrgan(){ try{ $('orgDlg').close(); }catch(e){ $('orgDlg').removeAttribute('open'); } clearOrganDlg(); }
+$('orgDlg').addEventListener('close', clearOrganDlg);
 $('wayOrgan').addEventListener('click', function(){ openOrgan(''); });
 $('btnAddOrgan').addEventListener('click', function(){ openOrgan(''); });
 $('oCancel').addEventListener('click', closeOrgan);
@@ -1062,16 +1070,19 @@ $('oStarter').addEventListener('change', function(){
 $('oPhotoShow').addEventListener('click', function(e){ if(e.target.id === 'oPhotoDel'){ PHOTO_NEW = ''; $('oPhotoShow').innerHTML = '<p class="hint">Photo will be removed when you save.</p>'; } });
 $('oPhoto').addEventListener('change', function(){
   var f = this.files && this.files[0]; if(!f) return;
-  var img = new Image(), url = URL.createObjectURL(f);
+  var seq = ++PHOTO_SEQ, img = new Image(), url = URL.createObjectURL(f);
   img.onload = function(){
-    if(!(img.width > 0 && img.height > 0)){ URL.revokeObjectURL(url); $('oMsg').innerHTML = '<span class="err">That file isn\'t a picture this browser can open.</span>'; return; }
+    URL.revokeObjectURL(url);
+    if(seq !== PHOTO_SEQ) return;
+    if(!(img.width > 0 && img.height > 0)){ $('oMsg').innerHTML = '<span class="err">That file isn\'t a picture this browser can open.</span>'; return; }
     var k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     PHOTO_NEW = c.toDataURL('image/jpeg', 0.72);
-    $('oPhotoShow').innerHTML = '<img alt="Stop jambs" src="' + PHOTO_NEW + '">';
+    c.width = 0; c.height = 0;
+    $('oPhotoShow').innerHTML = '<img alt="Stop jambs" src="' + esc(PHOTO_NEW) + '"><button type="button" class="btn small ghost" id="oPhotoDel" style="margin-top:6px">Remove photo</button>';
   };
-  img.onerror = function(){ URL.revokeObjectURL(url); $('oMsg').innerHTML = '<span class="err">That file isn\'t a picture this browser can open.</span>'; };
+  img.onerror = function(){ URL.revokeObjectURL(url); if(seq === PHOTO_SEQ) $('oMsg').innerHTML = '<span class="err">That file isn\'t a picture this browser can open.</span>'; };
   img.src = url;
 });
 var STARTER_USED = '';   // the starter list text put in the box, to tell an untouched starter from a typed list (r1 code S1)
@@ -1230,12 +1241,15 @@ function touched(p, o){
 }
 $('rConsole').addEventListener('click', function(e){
   var b = e.target.closest('[data-stop]'); if(!b) return;
-  var p = piece(CUR), o = curOrgan(p), r = ensureReg(p, o), st = r.steps[STEP], id = b.dataset.stop, i = st.on.indexOf(id);
+  var p = piece(CUR), o = p && curOrgan(p); if(!p || !o) return;
+  var wasFocused = document.activeElement === b;
+  var r = ensureReg(p, o), st = r.steps[STEP], id = b.dataset.stop, i = st.on.indexOf(id);
   if(i >= 0) st.on.splice(i, 1); else st.on.push(id);
   b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', i < 0);
   touched(p, o);
   if(own(o, p) && st.on.length >= 2){ trackEver('reg-saved'); uTrack('u-result'); if(!o.drawn){ o.drawn = true; save(); } countOrgans(); }
   var keep = window.scrollY; renderReg(); window.scrollTo(0, keep);
+  if(wasFocused){ var again = $('rConsole').querySelector('[data-stop="' + id + '"]'); if(again) try{ again.focus({preventScroll: true}); }catch(err){ again.focus(); } }
 });
 function updateRegSteps(steps){
   $('rSteps').innerHTML = steps.map(function(s, i){ return '<button type="button" class="step' + (i === STEP ? ' cur' : '') + '" data-step="' + i + '">' + (i + 1) + (s.label ? ' · ' + esc(s.label) : '') + '</button>'; }).join('') +
@@ -1247,7 +1261,8 @@ function updateRegSummary(o, st){
     (st.piston ? '<p><b>Piston:</b> ' + esc(st.piston) + '</p>' : '') + (st.note ? '<p><b>Note:</b> ' + esc(st.note) + '</p>' : '');
 }
 function metaSave(field, el){
-  var p = piece(CUR), o = curOrgan(p), hadReg = !!p.regs[o.id], r = ensureReg(p, o), st = r.steps[STEP];
+  var p = piece(CUR), o = p && curOrgan(p); if(!p || !o) return;
+  var hadReg = !!p.regs[o.id], r = ensureReg(p, o), st = r.steps[STEP];
   st[field] = el.value.replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, +el.maxLength || 300);
   if(field === 'piston' && st.piston.trim()) trackOnce('piston-set');
   touched(p, o);
@@ -1340,14 +1355,15 @@ $('rCarry').addEventListener('click', function(e){
 });
 $('rOthers').addEventListener('click', function(e){
   var b = e.target.closest('[data-carry]'); if(!b) return;
-  if(confirm('Replace your registration on this organ with one carried from ' + organ(b.dataset.carry).name + '?')) doCarry(b.dataset.carry);
+  var from = organ(b.dataset.carry); if(!from) return;
+  if(confirm('Replace your registration on this organ with one carried from ' + from.name + '?')) doCarry(b.dataset.carry);
 });
 $('rClear').addEventListener('click', function(){
-  var p = piece(CUR), o = curOrgan(p), r = p.regs[o.id]; if(!r) return;
+  var p = piece(CUR), o = p && curOrgan(p), r = p && o && p.regs[o.id]; if(!r) return;
   r.steps[STEP].on = []; touched(p, o); renderReg(); say('Stops cleared for this registration.');
 });
 $('rDelStep').addEventListener('click', function(){
-  var p = piece(CUR), o = curOrgan(p), r = p.regs[o.id]; if(!r || r.steps.length < 2) return;
+  var p = piece(CUR), o = p && curOrgan(p), r = p && o && p.regs[o.id]; if(!r || r.steps.length < 2) return;
   if(!confirm('Remove registration ' + (STEP + 1) + '?')) return;
   r.steps.splice(STEP, 1); STEP = Math.max(0, STEP - 1); touched(p, o); renderReg();
 });
@@ -1358,12 +1374,13 @@ function regText(p, o){
   }).join('\n');
 }
 $('rCopy').addEventListener('click', function(){
-  var p = piece(CUR), o = curOrgan(p); if(!p.regs[o.id]){ say('Nothing drawn on this organ yet.'); return; }
+  var p = piece(CUR), o = p && curOrgan(p); if(!p || !o || !p.regs[o.id]){ say('Nothing drawn on this organ yet.'); return; }
   copyText(regText(p, o), 'Copied. Paste it into a message or your notes.'); trackOnce('copy-text'); if(own(o, p)) uTrack('u-export');
 });
-$('rPrint').addEventListener('click', function(){ var p = piece(CUR), o = curOrgan(p); printPiece(p.id, o.id); });
+$('rPrint').addEventListener('click', function(){ var p = piece(CUR), o = p && curOrgan(p); if(p && o) printPiece(p.id, o.id); });
 $('rEditP').addEventListener('click', function(){
-  var p = piece(CUR); $('pdName').value = p.title; $('pdComp').value = p.composer;
+  var p = piece(CUR); if(!p) return;
+  $('pdName').value = p.title; $('pdComp').value = p.composer;
   try{ $('pieceDlg').showModal(); }catch(e){ $('pieceDlg').setAttribute('open', ''); }
 });
 function closePiece(){
@@ -1473,10 +1490,10 @@ function download(name, text, type){
   var blob = new Blob([text], {type:type}), url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.hidden = true; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
 }
 $('btnBackup').addEventListener('click', function(){
-  var photos = {}; S.organs.forEach(function(o){ if(o.photo){ var ph = lsGet(PHOTO + o.id, null); if(typeof ph === 'string' && ph.indexOf('data:image/') === 0) photos[o.id] = ph; } });
+  var photos = {}; S.organs.forEach(function(o){ if(o.photo){ var ph = getPhoto(o.id); if(ph) photos[o.id] = ph; } });
   track('backup'); if(ownOrgans().length) uTrack('u-export'); download('stop-book-backup-' + today() + '.json', JSON.stringify({v: 1, organs: S.organs, pieces: S.pieces, lastEdit: S.lastEdit, photos: photos}), 'application/json');
 });
 $('fileIn').addEventListener('change', function(){
@@ -1511,10 +1528,9 @@ renderHome(); renderPro(); recheckPro();
 /* 12-06 unified funnel: a browser that already holds their own organs or pieces saved on an earlier day (or before these events existed) is a return */
 try{ if(uMineAny()){ uSizeNow(); var uD = lsGet('sb.u.day', ''); if(!uD){ uD = '0000-before-1206'; lsSet('sb.u.day', JSON.stringify(uD)); } if(uD < uDay()) uTrack('u-return'); } }catch(e){}
 /* pro-view only once someone is really here */
-try{ var seenPro = false, proIn = false;
-  var proSeen = function(){ if(proIn && HUMAN && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } };
-  new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }).observe($('proSec'));
-  onHuman.push(function(){ setTimeout(proSeen, 0); });
+try{ var seenPro = false, proIn = false, proObs = null;
+  var proSeen = function(){ if(isPro()){ if(proObs){ proObs.disconnect(); proObs = null; } return; } if(proIn && HUMAN && !seenPro){ seenPro = true; track('pro-view'); if(proObs){ proObs.disconnect(); proObs = null; } } };
+  if(!isPro()){ proObs = new IntersectionObserver(function(es){ es.forEach(function(x){ proIn = x.isIntersecting; proSeen(); }); }); proObs.observe($('proSec')); onHuman.push(function(){ setTimeout(proSeen, 0); }); }
 }catch(e){}
 if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) $('iosNote').classList.remove('hide');
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }
