@@ -1169,6 +1169,8 @@ function renderReg(){
   $('rOrgs').innerHTML = S.organs.map(function(x){
     return '<button type="button" role="tab" class="otab' + (x.id === o.id ? ' cur' : '') + '" aria-selected="' + (x.id === o.id) + '" data-org="' + x.id + '">' + esc(x.name) + (p.regs[x.id] ? '<i aria-hidden="true">●</i><span class="sr-only"> (has a registration)</span>' : '') + '</button>';
   }).join('');
+  var curTab = $('rOrgs').querySelector('.otab.cur');
+  if(curTab && curTab.scrollIntoView) try{ curTab.scrollIntoView({block: 'nearest', inline: 'nearest'}); }catch(e){}
   $('rSteps').innerHTML = steps.map(function(s, i){ return '<button type="button" class="step' + (i === STEP ? ' cur' : '') + '" data-step="' + i + '">' + (i + 1) + (s.label ? ' · ' + esc(s.label) : '') + '</button>'; }).join('') +
     '<button type="button" class="step add" data-step="+">+ Registration change</button>';
   [['sLabel', st.label], ['sPiston', st.piston], ['sNote', st.note]].forEach(function(x){ if($(x[0]).value !== x[1]) $(x[0]).value = x[1]; });   // don't disturb typing (IME)
@@ -1468,9 +1470,10 @@ window.addEventListener('storage', function(e){
 
 /* ---------- files and sharing ---------- */
 function download(name, text, type){
-  var blob = new Blob([text], {type:type}), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  var blob = new Blob([text], {type:type}), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; a.hidden = true; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
 }
 $('btnBackup').addEventListener('click', function(){
   var photos = {}; S.organs.forEach(function(o){ if(o.photo){ var ph = lsGet(PHOTO + o.id, null); if(typeof ph === 'string' && ph.indexOf('data:image/') === 0) photos[o.id] = ph; } });
