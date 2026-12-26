@@ -13,6 +13,7 @@
 <meta property="og:url" content="https://samsbench.com/stop-book/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2b1d14">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='13' fill='%23fbf6e9' stroke='%23b8893a' stroke-width='3'/%3E%3Ctext x='15' y='20' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='13' fill='%23a51d1d'%3E8'%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -229,12 +230,12 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
 <div class="wrap" style="padding-top:26px">
 <div id="openMsg" role="status"></div>
 <section id="orgSec" class="hide">
-  <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Your organs</h2><button type="button" class="btn small ghost" id="btnAddOrgan">Add an organ</button></div>
+  <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Your organs</h2><div class="row"><button type="button" class="btn small ghost hide" id="btnClearSample">Clear example</button><button type="button" class="btn small ghost" id="btnAddOrgan">Add an organ</button></div></div>
   <div class="cards" id="orgList"></div>
 </section>
 
 <section id="pieceSec" class="hide">
-  <h2>Pieces</h2>
+  <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Pieces</h2><button type="button" class="btn small ghost hide" id="btnCsv">Export CSV</button></div>
   <div class="addp">
     <input type="text" id="pTitle" maxlength="100" placeholder="Hymn or piece, like Come, Thou Fount" aria-label="Piece title">
     <input type="text" id="pComp" maxlength="80" placeholder="Composer (optional)" aria-label="Composer">
@@ -246,17 +247,17 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
 
 <section id="proSec">
   <h2>Stop Book Pro · first month free, then <span class="pp">$3</span> a month</h2>
-  <p style="margin:0">Free keeps <b id="freeN">2</b> organs, with as many pieces as you like. Pro is for the organist who gets around:</p>
+  <p style="margin:0"><b>Free</b> keeps up to <b id="freeN">2</b> organs, with unlimited pieces, automatic stop matching, CSV export, and printable sheets. <b>Pro</b> unlocks unlimited organs for the organist who gets around:</p>
   <ul>
     <li>As many organs as you play: the home church, the funeral home, the chapel across town, the one you sub at twice a year.</li>
     <li>The next call to sub at a church you've played before starts from what you already worked out there, and a new one starts from the registrations you made elsewhere.</li>
   </ul>
   <div id="proState"></div>
   <div id="proBuy">
-    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_gvYMZ6cwSurJtnh/" rel="noopener">Try Pro free for a month</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing.</span></div>
+    <div class="row"><a class="btn" id="btnBuy" href="https://whop.com/checkout/ch_gvYMZ6cwSurJtnh/" target="_blank" rel="noopener noreferrer">Try Pro free for a month</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing. 30-day refunds.</span></div>
     <p style="margin:8px 0 12px;font-size:15px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
     <label for="proKey"><b>Got a code from a guild, a teacher or a newsletter? Type it here. Already signed up? Enter the email you used at checkout.</b></label>
-    <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or code" style="flex:1 1 220px;width:auto"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" spellcheck="false" placeholder="you@example.com or code" style="flex:1 1 220px;width:auto"><button type="button" class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
     <div id="proMsg" style="margin-top:6px" role="status"></div>
   </div>
 </section>
@@ -269,7 +270,7 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
     <div class="row"><button type="button" class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
     <span>Organs, pieces and photos are kept in this browser. Nothing is uploaded.</span>
   </div>
-  <p style="margin:14px 0 0">Stop Book is a small tool from <a href="https://samsbench.com/">samsbench.com</a>. Its stop matching is a starting point: two 8' Principals never sound the same, so listen in the room before Sunday.</p>
+  <p style="margin:14px 0 0">Stop Book's stop matching is a starting point: two 8' Principals never sound the same, so listen in the room before Sunday. All tools at <a href="https://samsbench.com/">samsbench.com</a>.</p>
   <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p>
   <p id="noSave" class="err hide">This browser isn't saving. Private browsing does this, or the browser's storage is full. Save a backup file, and open the page in a normal window.</p>
   <p id="iosNote" class="hide" style="margin:10px 0 0">On iPhone and iPad, Safari clears a site's saved data after 7 days without a visit. Add this page to your Home Screen (Share → Add to Home Screen), or save a backup file now and then.</p>
@@ -287,6 +288,7 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
     <div class="otabs" id="rOrgs" role="tablist" aria-label="Organ"></div>
   </div>
   <div class="rbody">
+    <div class="note hide" id="rSampleBar" style="margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><span>This is an example registration so you can see how Stop Book works.</span><button type="button" class="btn small" id="rClearSample">Clear example &amp; add my organ</button></div>
     <div class="carry hide" id="rCarry"></div>
     <div class="steps" id="rSteps"></div>
     <div class="meta3">
@@ -314,8 +316,8 @@ dialog::backdrop{background:rgba(20,14,8,.6)}
   <div class="two">
     <div>
       <label class="f" for="oName">Organ or church</label><input type="text" id="oName" maxlength="80" placeholder="St. Andrew's, main organ">
-      <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="f" for="oPlace">Where</label><input type="text" id="oPlace" maxlength="80" placeholder="Town"></div>
-      <div style="flex:1"><label class="f" for="oBuilder">Builder / model</label><input type="text" id="oBuilder" maxlength="80" placeholder="Casavant 1962, Allen, Rodgers…"></div></div>
+      <div class="row"><div style="flex:1 1 160px;min-width:0"><label class="f" for="oPlace">Where</label><input type="text" id="oPlace" maxlength="80" placeholder="Town"></div>
+      <div style="flex:1 1 160px;min-width:0"><label class="f" for="oBuilder">Builder / model</label><input type="text" id="oBuilder" maxlength="80" placeholder="Casavant 1962, Allen, Rodgers…"></div></div>
       <label class="f" for="oList">Stop list</label>
       <textarea id="oList" spellcheck="false" placeholder="Great&#10;Principal 8'&#10;Rohr Flute 8'&#10;Octave 4'&#10;Mixture III&#10;&#10;Swell&#10;Gedackt 8'&#10;Viola 8'&#10;Oboe 8'&#10;Tremulant&#10;&#10;Pedal&#10;Subbass 16'&#10;&#10;Couplers&#10;Swell to Great&#10;Great to Pedal"></textarea>
       <p class="hint">A division name on its own line (Great, Swell, Choir, Pedal, Couplers; Hauptwerk and Récit work too), then one stop per line, with the pitch. A stop list copied from the church's website or the OHS Pipe Organ Database pastes in: check the list on the right. Commas also work: <i>Great: Principal 8', Flute 8'</i>.</p>
@@ -898,8 +900,11 @@ function sampleState(){
 function regCount(o){ return S.pieces.filter(function(p){ return p.regs[o.id]; }).length; }
 function renderHome(){
   var has = S.organs.length > 0;
+  var hasSample = S.organs.some(function(o){ return o.sample; }) || S.pieces.some(function(p){ return p.sample; });
   $('orgSec').classList.toggle('hide', !has);
   $('pieceSec').classList.toggle('hide', !has);
+  $('btnClearSample').classList.toggle('hide', !hasSample);
+  $('btnCsv').classList.toggle('hide', !S.pieces.some(function(p){ return Object.keys(p.regs).length; }));
   $('orgList').innerHTML = S.organs.map(function(o){
     var n = regCount(o);
     return '<div class="ocard"><h3>' + esc(o.name) + (o.sample ? '<span class="tag">example</span>' : '') + '</h3>' +
@@ -947,6 +952,39 @@ $('waySample').addEventListener('click', function(){
   save(); renderHome();
   S.cur = 'osampb'; openPiece('psamp');
 });
+function clearSample(openNew){
+  var removed = S.organs.filter(function(o){ return o.sample; }).map(function(o){ return o.id; });
+  S.organs = S.organs.filter(function(o){ return !o.sample; });
+  S.pieces = S.pieces.filter(function(p){ return !p.sample; });
+  S.pieces.forEach(function(p){ removed.forEach(function(id){ delete p.regs[id]; }); });
+  removed.forEach(function(id){ try{ localStorage.removeItem(PHOTO + id); }catch(e){} });
+  if(removed.indexOf(S.cur) >= 0) S.cur = '';
+  save();
+  if(CUR) goHome(false); else renderHome();
+  say('Example cleared.');
+  if(openNew && !ownOrgans().length) setTimeout(function(){ openOrgan(''); }, 80);
+}
+$('btnClearSample').addEventListener('click', function(){ clearSample(false); });
+$('rClearSample').addEventListener('click', function(){ clearSample(true); });
+function csvCell(s){ s = String(s == null ? '' : s); if(/^[\s]*[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s.trim())) s = "'" + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+$('btnCsv').addEventListener('click', function(){
+  var rows = [['Piece', 'Composer', 'Organ', 'Step', 'Label', 'Memory / piston', 'Stops', 'Note'].map(csvCell).join(',')];
+  var ownExported = false;
+  S.pieces.forEach(function(p){
+    S.organs.forEach(function(o){
+      var r = p.regs[o.id]; if(!r) return;
+      if(own(o, p)) ownExported = true;
+      r.steps.forEach(function(st, i){
+        var stops = SB.regLines(o, st).map(function(l){ return l.div + ': ' + l.stops.join(', '); }).join(' | ');
+        rows.push([p.title, p.composer || '', o.name, i + 1, st.label || '', st.piston || '', stops, st.note || ''].map(csvCell).join(','));
+      });
+    });
+  });
+  if(rows.length < 2){ say('No registrations to export yet.'); return; }
+  download('stop-book-' + today() + '.csv', rows.join('\r\n'), 'text/csv;charset=utf-8');
+  if(ownExported) uTrack('u-export');
+  say('CSV exported.');
+});
 
 /* ---------- organ editor ---------- */
 var EDIT = null, PHOTO_NEW = null;   // EDIT: organ id being edited, '' for new
@@ -991,6 +1029,7 @@ $('oPhoto').addEventListener('change', function(){
   var f = this.files && this.files[0]; if(!f) return;
   var img = new Image(), url = URL.createObjectURL(f);
   img.onload = function(){
+    if(!(img.width > 0 && img.height > 0)){ URL.revokeObjectURL(url); $('oMsg').innerHTML = '<span class="err">That file isn\'t a picture this browser can open.</span>'; return; }
     var k = Math.min(1, 1100 / Math.max(img.width, img.height)), c = document.createElement('canvas');
     c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
@@ -1089,6 +1128,7 @@ function renderReg(){
   if(STEP >= steps.length) STEP = steps.length - 1;
   var st = steps[STEP];
   $('rTitle').textContent = p.title + (p.composer ? ' · ' + p.composer : '');
+  $('rSampleBar').classList.toggle('hide', !p.sample);
   $('rOrgs').innerHTML = S.organs.map(function(x){
     return '<button type="button" role="tab" class="otab' + (x.id === o.id ? ' cur' : '') + '" aria-selected="' + (x.id === o.id) + '" data-org="' + x.id + '">' + esc(x.name) + (p.regs[x.id] ? '<i aria-label="has a registration">●</i>' : '') + '</button>';
   }).join('') + '<button type="button" class="otab" data-org="+">+ organ</button>';
@@ -1158,16 +1198,27 @@ $('rConsole').addEventListener('click', function(e){
   if(own(o, p) && st.on.length >= 2){ trackEver('reg-saved'); uTrack('u-result'); if(!o.drawn){ o.drawn = true; save(); } countOrgans(); }
   var keep = window.scrollY; renderReg(); window.scrollTo(0, keep);
 });
+function updateRegSteps(steps){
+  $('rSteps').innerHTML = steps.map(function(s, i){ return '<button type="button" class="step' + (i === STEP ? ' cur' : '') + '" data-step="' + i + '">' + (i + 1) + (s.label ? ' · ' + esc(s.label) : '') + '</button>'; }).join('') +
+    '<button type="button" class="step add" data-step="+">+ Registration change</button>';
+}
+function updateRegSummary(o, st){
+  var lines = SB.regLines(o, st);
+  $('rSum').innerHTML = '<h3 style="margin:0 0 4px">' + esc(o.name) + (st.label ? ' · ' + esc(st.label) : '') + '</h3>' + (lines.length ? lines.map(function(l){ return '<p><b>' + esc(l.div) + ':</b> ' + esc(l.stops.join(', ')) + '</p>'; }).join('') : '<p>Nothing drawn yet. Tap the stops you use.</p>') +
+    (st.piston ? '<p><b>Piston:</b> ' + esc(st.piston) + '</p>' : '') + (st.note ? '<p><b>Note:</b> ' + esc(st.note) + '</p>' : '');
+}
 function metaSave(field, el){
-  var p = piece(CUR), o = curOrgan(p), r = ensureReg(p, o), st = r.steps[STEP];
+  var p = piece(CUR), o = curOrgan(p), hadReg = !!p.regs[o.id], r = ensureReg(p, o), st = r.steps[STEP];
   st[field] = el.value.replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, +el.maxLength || 300);
   if(field === 'piston' && st.piston.trim()) trackOnce('piston-set');
   touched(p, o);
-  if(field === 'label') renderSteps();
-  renderSum();
+  if(field === 'label') updateRegSteps(r.steps);
+  updateRegSummary(o, st);
+  if(!hadReg){
+    var tab = $('rOrgs').querySelector('[data-org="' + o.id + '"]');
+    if(tab && !tab.querySelector('i')) tab.insertAdjacentHTML('beforeend', '<i aria-label="has a registration">●</i>');
+  }
 }
-function renderSteps(){ var keep = [document.activeElement && document.activeElement.id, $('sLabel').selectionStart]; renderReg(); if(keep[0] === 'sLabel'){ $('sLabel').focus(); try{ $('sLabel').setSelectionRange(keep[1], keep[1]); }catch(e){} } }
-function renderSum(){ var a = document.activeElement && document.activeElement.id, s = a && $(a) && $(a).selectionStart; renderReg(); if(a && $(a) && $(a).tagName === 'INPUT'){ $(a).focus(); try{ $(a).setSelectionRange(s, s); }catch(e){} } }
 [['sLabel', 'label'], ['sPiston', 'piston'], ['sNote', 'note']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ metaSave(x[1], this); }); });
 $('rSteps').addEventListener('click', function(e){
   var b = e.target.closest('[data-step]'); if(!b) return;
@@ -1245,7 +1296,7 @@ $('rOthers').addEventListener('click', function(e){
 });
 $('rClear').addEventListener('click', function(){
   var p = piece(CUR), o = curOrgan(p), r = p.regs[o.id]; if(!r) return;
-  r.steps[STEP].on = []; touched(p, o); renderReg();
+  r.steps[STEP].on = []; touched(p, o); renderReg(); say('Stops cleared for this registration.');
 });
 $('rDelStep').addEventListener('click', function(){
   var p = piece(CUR), o = curOrgan(p), r = p.regs[o.id]; if(!r || r.steps.length < 2) return;
@@ -1357,10 +1408,10 @@ function unlock(){
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
 }
 $('btnBuy').addEventListener('click', function(e){
-  if(GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
+  if(this.target !== '_blank' && GC_CODE && !SELFTEST && !(window.goatcounter && window.goatcounter.count) && !e.ctrlKey && !e.metaKey && !e.shiftKey){   // counter not loaded yet: queue it and leave a moment later
     var go = this.href; e.preventDefault(); track('buy-click'); setTimeout(function(){ location.href = go; }, 1500); return;
   }
-  trackNow('buy-click');
+  if(window.goatcounter && window.goatcounter.count) trackNow('buy-click'); else track('buy-click');
 });
 $('btnUnlock').addEventListener('click', unlock);
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
